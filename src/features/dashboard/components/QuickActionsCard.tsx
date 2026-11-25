@@ -3,7 +3,7 @@
 import React from 'react';
 import { Card, CardHeader, CardContent, Box, Typography, Button, Grid } from '@mui/material';
 import NextLink from 'next/link';
-import { Plus, Upload, Calendar, FileText } from 'lucide-react';
+import { Plus, FileText, Calendar, Users } from 'lucide-react';
 
 export const QuickActionsCard: React.FC = React.memo(() => {
   return (
@@ -15,7 +15,7 @@ export const QuickActionsCard: React.FC = React.memo(() => {
           </Typography>
         }
         subheader="Các tác vụ thường dùng"
-        subheaderTypographyProps={{ fontSize: '0.75rem', color: '#71717A' }}
+        slotProps={{ subheader: { sx: { fontSize: '0.75rem', color: '#71717A' } } }}
         sx={{ p: 2, pb: 1 }}
       />
 
@@ -55,10 +55,10 @@ export const QuickActionsCard: React.FC = React.memo(() => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <Button
               component={NextLink}
-              href="/candidates"
+              href="/applications"
               variant="outlined"
               fullWidth
-              startIcon={<Upload size={15} color="#18181B" />}
+              startIcon={<FileText size={15} color="#18181B" />}
               sx={{
                 justifyContent: 'flex-start',
                 p: 1.25,
@@ -74,10 +74,10 @@ export const QuickActionsCard: React.FC = React.memo(() => {
             >
               <Box sx={{ textAlign: 'left' }}>
                 <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8125rem' }}>
-                  Thêm ứng viên
+                  Theo dõi hồ sơ
                 </Typography>
                 <Typography variant="caption" sx={{ color: '#71717A', fontSize: '0.6875rem' }}>
-                  Tải file CV lên
+                  Cập nhật các vòng tuyển
                 </Typography>
               </Box>
             </Button>
@@ -116,9 +116,11 @@ export const QuickActionsCard: React.FC = React.memo(() => {
 
           <Grid size={{ xs: 12, sm: 6 }}>
             <Button
+              component={NextLink}
+              href="/candidates"
               variant="outlined"
               fullWidth
-              startIcon={<FileText size={15} color="#18181B" />}
+              startIcon={<Users size={15} color="#18181B" />}
               sx={{
                 justifyContent: 'flex-start',
                 p: 1.25,
@@ -134,10 +136,10 @@ export const QuickActionsCard: React.FC = React.memo(() => {
             >
               <Box sx={{ textAlign: 'left' }}>
                 <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8125rem' }}>
-                  Xuất dữ liệu báo cáo
+                  Xem danh sách ứng viên
                 </Typography>
                 <Typography variant="caption" sx={{ color: '#71717A', fontSize: '0.6875rem' }}>
-                  Tải CSV / Excel
+                  Tìm kiếm và xem hồ sơ ứng viên
                 </Typography>
               </Box>
             </Button>

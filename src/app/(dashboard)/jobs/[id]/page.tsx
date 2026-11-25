@@ -261,8 +261,8 @@ export default function JobDetailPage() {
               sx={{
                 borderRadius: 1.5,
                 fontSize: '0.8125rem',
-                bgcolor: '#18181B',
-                '&:hover': { bgcolor: '#27272A' },
+                bgcolor: '#2563EB',
+                '&:hover': { bgcolor: '#1D4ED8' },
               }}
             >
               Chỉnh sửa
@@ -386,10 +386,10 @@ export default function JobDetailPage() {
               variant="contained"
               startIcon={<Users size={14} />}
               sx={{
-                bgcolor: '#18181B',
+                bgcolor: '#2563EB',
                 borderRadius: 1.5,
                 fontWeight: 500,
-                '&:hover': { bgcolor: '#27272A' },
+                '&:hover': { bgcolor: '#1D4ED8' },
               }}
               onClick={() => router.push(`/jobs/${id}/applications`)}
             >

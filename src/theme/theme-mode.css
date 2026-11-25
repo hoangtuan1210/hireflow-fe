@@ -1,0 +1,158 @@
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #18181b;
+  --surface-subtle: #27272a;
+  --border: #3f3f46;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+}
+
+html[data-theme='dark'] .MuiPaper-root,
+html[data-theme='dark'] .MuiCard-root,
+html[data-theme='dark'] .MuiDialog-paper,
+html[data-theme='dark'] .MuiMenu-paper,
+html[data-theme='dark'] .MuiPopover-paper {
+  background-color: var(--surface);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+html[data-theme='dark'] .MuiDrawer-paper {
+  background-color: #123F85;
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
+html[data-theme='dark'] .MuiAppBar-root {
+  background-color: var(--surface);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+html[data-theme='dark'] .MuiTypography-h1,
+html[data-theme='dark'] .MuiTypography-h2,
+html[data-theme='dark'] .MuiTypography-h3,
+html[data-theme='dark'] .MuiTypography-h4,
+html[data-theme='dark'] .MuiTypography-h5,
+html[data-theme='dark'] .MuiTypography-h6,
+html[data-theme='dark'] .MuiTypography-body1 {
+  color: var(--text-primary);
+}
+
+html[data-theme='dark'] .MuiTypography-subtitle1,
+html[data-theme='dark'] .MuiTypography-subtitle2,
+html[data-theme='dark'] .MuiTypography-body2,
+html[data-theme='dark'] .MuiTypography-caption {
+  color: var(--text-secondary);
+}
+
+html[data-theme='dark'] .MuiDivider-root,
+html[data-theme='dark'] .MuiTableCell-root {
+  border-color: var(--border);
+}
+
+html[data-theme='dark'] .MuiTableCell-head {
+  background-color: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+
+html[data-theme='dark'] .MuiTableCell-body {
+  color: #e4e4e7;
+}
+
+html[data-theme='dark'] .MuiButton-containedPrimary {
+  background-color: #f4f4f5;
+  border-color: #f4f4f5;
+  color: #18181b;
+}
+
+html[data-theme='dark'] .MuiButton-containedPrimary:hover {
+  background-color: #e4e4e7;
+  border-color: #e4e4e7;
+}
+
+html[data-theme='dark'] .MuiButton-outlined {
+  border-color: var(--border);
+  background-color: transparent;
+  color: var(--text-primary);
+}
+
+html[data-theme='dark'] .MuiButton-outlined:hover {
+  border-color: #52525b;
+  background-color: var(--surface-subtle);
+}
+
+html[data-theme='dark'] .MuiInputBase-root {
+  color: var(--text-primary);
+}
+
+html[data-theme='dark'] .MuiOutlinedInput-root {
+  background-color: var(--surface);
+}
+
+html[data-theme='dark'] .MuiInputLabel-root,
+html[data-theme='dark'] .MuiSelect-icon {
+  color: var(--text-secondary);
+}
+
+html[data-theme='dark'] .MuiOutlinedInput-notchedOutline {
+  border-color: var(--border);
+}
+
+html[data-theme='dark'] .MuiListItemButton-root:hover,
+html[data-theme='dark'] .MuiMenuItem-root:hover {
+  background-color: var(--surface-subtle);
+}
+
+html[data-theme='dark'] .MuiListItemButton-root.Mui-selected {
+  background-color: var(--surface-subtle);
+  color: var(--text-primary);
+}
+
+html[data-theme='dark'] .MuiListItemButton-root[data-active='true'] {
+  background-color: #1D4ED8;
+  color: #FFFFFF;
+}
+
+html[data-theme='dark'] .MuiDrawer-paper [data-sidebar-user='true']:hover {
+  background-color: var(--surface-subtle);
+}
+
+html[data-theme='dark'] .MuiListItemIcon-root {
+  color: var(--text-secondary);
+}
+
+html[data-theme='dark'] .MuiSkeleton-root {
+  background-color: rgb(255 255 255 / 8%);
+}
+
+html[data-theme='dark'] .MuiTableRow-hover:hover {
+  background-color: var(--surface-subtle);
+}
+
+html[data-theme='dark'] .MuiDrawer-paper > .MuiBox-root {
+  background-color: #123F85;
+  color: #FFFFFF;
+}
+
+html[data-theme='dark'] #organization-menu-button {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
+html[data-theme='dark'] .MuiLinearProgress-root {
+  background-color: var(--surface-subtle);
+}
+
+html[data-theme='dark'] .MuiLinearProgress-bar {
+  background-color: #e4e4e7;
+}
+
+html[data-theme='dark'] .recharts-cartesian-grid line {
+  stroke: var(--border);
+}
+
+html[data-theme='dark'] .recharts-text {
+  fill: var(--text-secondary);
+}

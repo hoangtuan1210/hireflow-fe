@@ -10,9 +10,14 @@ import KanbanCard from './KanbanCard';
 interface KanbanColumnProps {
   stage: PipelineStageConfig;
   candidates: KanbanCandidateItem[];
+  updatingCandidateId: string | null;
 }
 
-export const KanbanColumn: React.FC<KanbanColumnProps> = ({ stage, candidates }) => {
+export const KanbanColumn: React.FC<KanbanColumnProps> = ({
+  stage,
+  candidates,
+  updatingCandidateId,
+}) => {
   const { setNodeRef, isOver } = useDroppable({
     id: stage.key,
     data: {
@@ -94,7 +99,11 @@ export const KanbanColumn: React.FC<KanbanColumnProps> = ({ stage, candidates })
       >
         <SortableContext items={candidateIds} strategy={verticalListSortingStrategy}>
           {candidates.map((candidate) => (
-            <KanbanCard key={candidate.id} candidate={candidate} />
+            <KanbanCard
+              key={candidate.id}
+              candidate={candidate}
+              isUpdating={updatingCandidateId === candidate.id}
+            />
           ))}
         </SortableContext>
 

@@ -18,6 +18,9 @@ export interface CreateJobDto {
   organizationId?: string;
 }
 
+export type UpdateJobDto = Omit<CreateJobDto, 'organizationId'>;
+export type JobStatusUpdate = 'PUBLISHED' | 'CLOSED';
+
 export interface JobApiResponse {
   id: string;
   organizationId: string;
@@ -42,15 +45,29 @@ export interface JobApiResponse {
   applicantsCount: number;
 }
 
+interface ApiEnvelope<T> {
+  data: T;
+}
+
 export const jobService = {
   createJob: async (data: CreateJobDto) => {
     const response = await api.post('/jobs', data);
     return response.data;
   },
 
-  getJobs: async (organizationId?: string) => {
+  updateJob: async (id: string, data: UpdateJobDto) => {
+    const response = await api.put(`/jobs/${id}`, data);
+    return response.data;
+  },
+
+  updateJobStatus: async (id: string, status: JobStatusUpdate) => {
+    const response = await api.patch(`/jobs/${id}/status`, { status });
+    return response.data;
+  },
+
+  getJobs: async (organizationId?: string): Promise<ApiEnvelope<JobApiResponse[]>> => {
     const params = organizationId ? { organizationId } : {};
-    const response = await api.get('/jobs', { params });
+    const response = await api.get<ApiEnvelope<JobApiResponse[]>>('/jobs', { params });
     return response.data;
   },
 

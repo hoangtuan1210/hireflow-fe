@@ -6,9 +6,10 @@ import { PipelineStageMetric } from '@/types';
 
 interface RecruitmentFunnelChartProps {
   stages: PipelineStageMetric[];
+  periodLabel: string;
 }
 
-export const RecruitmentFunnelChart: React.FC<RecruitmentFunnelChartProps> = React.memo(({ stages }) => {
+export const RecruitmentFunnelChart: React.FC<RecruitmentFunnelChartProps> = React.memo(({ stages, periodLabel }) => {
   return (
     <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <CardHeader
@@ -17,13 +18,17 @@ export const RecruitmentFunnelChart: React.FC<RecruitmentFunnelChartProps> = Rea
             Phễu tuyển dụng
           </Typography>
         }
-        subheader="Tỷ lệ chuyển đổi qua các vòng"
-        subheaderTypographyProps={{ fontSize: '0.75rem', color: '#71717A' }}
+        subheader={`Phân bổ hồ sơ theo trạng thái • ${periodLabel}`}
+        slotProps={{ subheader: { sx: { fontSize: '0.75rem', color: '#71717A' } } }}
         sx={{ p: 2, pb: 0.5 }}
       />
 
       <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-around', p: 2, pt: 1 }}>
-        {stages.map((stage) => {
+        {stages.filter((stage) => stage.count > 0).length === 0 ? (
+          <Typography variant="body2" sx={{ color: '#71717A', textAlign: 'center', py: 4 }}>
+            Chưa có hồ sơ trong khoảng thời gian này.
+          </Typography>
+        ) : stages.filter((stage) => stage.count > 0).map((stage) => {
           return (
             <Box key={stage.stage} sx={{ my: 0.85 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>

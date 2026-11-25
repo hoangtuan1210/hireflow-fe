@@ -7,41 +7,61 @@ import {
   Typography,
   Button,
   Grid,
-  CircularProgress,
   Skeleton,
   Alert,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  CircularProgress,
+  Switch,
 } from '@mui/material';
 import NextLink from 'next/link';
 import { Plus, MapPin, DollarSign, Users, Briefcase } from 'lucide-react';
+import axios from 'axios';
 import PageHeader from '@/components/common/PageHeader';
 import SearchInput from '@/components/common/SearchInput';
 import StatusChip from '@/components/common/StatusChip';
-import { jobService, JobApiResponse } from '@/services/jobService';
+import { jobService } from '@/services/jobService';
+import type { JobApiResponse, JobStatusUpdate } from '@/services/jobService';
+
+function formatSalary(min?: number, max?: number): string {
+  if (min == null && max == null) return 'Thương lượng';
+  if (min != null && max != null) {
+    return `${(min / 1_000_000).toFixed(0)} - ${(max / 1_000_000).toFixed(0)} triệu`;
+  }
+  if (min != null) return `Từ ${(min / 1_000_000).toFixed(0)} triệu`;
+  if (max != null) return `Đến ${(max / 1_000_000).toFixed(0)} triệu`;
+  return 'Thương lượng';
+}
 
 export default function JobsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [jobs, setJobs] = useState<JobApiResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [jobToUpdate, setJobToUpdate] = useState<JobApiResponse | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [updatingJobId, setUpdatingJobId] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchJobs = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const res = await jobService.getJobs();
-        // API trả về ApiResponse<List<JobResponse>>, data nằm trong res.data
-        const list: JobApiResponse[] = Array.isArray(res.data) ? res.data : [];
-        setJobs(list);
-      } catch (err: unknown) {
-        console.error('Lỗi khi tải danh sách tin tuyển dụng:', err);
-        setError('Không thể tải danh sách tin tuyển dụng. Vui lòng thử lại.');
-      } finally {
-        setLoading(false);
-      }
-    };
+    let active = true;
+    jobService.getJobs()
+      .then(({ data }) => {
+        if (active) setJobs(data);
+      })
+      .catch((requestError: unknown) => {
+        console.error('Lỗi khi tải danh sách tin tuyển dụng:', requestError);
+        if (active) setError('Không thể tải danh sách tin tuyển dụng. Vui lòng thử lại.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-    fetchJobs();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredJobs = jobs.filter((job) =>
@@ -50,11 +70,36 @@ export default function JobsPage() {
     (job.location ?? '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const formatSalary = (min?: number, max?: number) => {
-    if (!min && !max) return 'Thương lượng';
-    if (min && max) return `${(min / 1_000_000).toFixed(0)} - ${(max / 1_000_000).toFixed(0)} triệu`;
-    if (min) return `Từ ${(min / 1_000_000).toFixed(0)} triệu`;
-    return `Đến ${(max! / 1_000_000).toFixed(0)} triệu`;
+  const nextStatus: JobStatusUpdate | null = jobToUpdate
+    ? jobToUpdate.status === 'PUBLISHED'
+      ? 'CLOSED'
+      : jobToUpdate.status === 'CLOSED'
+        ? 'PUBLISHED'
+        : null
+    : null;
+
+  const handleUpdateStatus = async () => {
+    if (!jobToUpdate || !nextStatus) return;
+
+    setUpdatingJobId(jobToUpdate.id);
+    setStatusError(null);
+    try {
+      await jobService.updateJobStatus(jobToUpdate.id, nextStatus);
+      setJobs((currentJobs) =>
+        currentJobs.map((job) =>
+          job.id === jobToUpdate.id ? { ...job, status: nextStatus } : job
+        )
+      );
+      setJobToUpdate(null);
+    } catch (requestError: unknown) {
+      console.error('Lỗi khi cập nhật trạng thái tin tuyển dụng:', requestError);
+      const message = axios.isAxiosError<{ message?: string }>(requestError)
+        ? requestError.response?.data?.message
+        : undefined;
+      setStatusError(message || 'Không thể cập nhật trạng thái tin tuyển dụng. Vui lòng thử lại.');
+    } finally {
+      setUpdatingJobId(null);
+    }
   };
 
   return (
@@ -73,11 +118,11 @@ export default function JobsPage() {
             variant="contained"
             startIcon={<Plus size={14} />}
             sx={{
-              bgcolor: '#18181B',
+              bgcolor: '#2563EB',
               color: '#FFFFFF',
               fontWeight: 500,
               borderRadius: 1.5,
-              '&:hover': { bgcolor: '#27272A' },
+              '&:hover': { bgcolor: '#1D4ED8' },
             }}
           >
             Đăng tin mới
@@ -162,11 +207,11 @@ export default function JobsPage() {
               startIcon={<Plus size={14} />}
               sx={{
                 mt: 1,
-                bgcolor: '#18181B',
+                bgcolor: '#2563EB',
                 color: '#FFFFFF',
                 fontWeight: 500,
                 borderRadius: 1.5,
-                '&:hover': { bgcolor: '#27272A' },
+                '&:hover': { bgcolor: '#1D4ED8' },
               }}
             >
               Đăng tin mới
@@ -196,7 +241,27 @@ export default function JobsPage() {
                       {job.experienceLevel ?? '—'}
                     </Typography>
                   </Box>
-                  <StatusChip status={job.status} size="small" />
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <StatusChip status={job.status} size="small" />
+                    {(job.status === 'PUBLISHED' || job.status === 'CLOSED') && (
+                      <Switch
+                        size="small"
+                        checked={job.status === 'PUBLISHED'}
+                        disabled={updatingJobId !== null}
+                        onChange={() => {
+                          setStatusError(null);
+                          setJobToUpdate(job);
+                        }}
+                        slotProps={{ input: { 'aria-label': `Trạng thái tuyển dụng: ${job.title}` } }}
+                        sx={{
+                          '& .MuiSwitch-switchBase.Mui-checked': { color: '#16A34A' },
+                          '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                            bgcolor: '#16A34A',
+                          },
+                        }}
+                      />
+                    )}
+                  </Box>
                 </Box>
 
                 <Box sx={{ display: 'flex', gap: 2, mb: 2, color: '#71717A', flexWrap: 'wrap' }}>
@@ -250,6 +315,58 @@ export default function JobsPage() {
           ))}
         </Grid>
       )}
+
+      <Dialog
+        open={jobToUpdate !== null}
+        onClose={() => {
+          if (updatingJobId === null) {
+            setJobToUpdate(null);
+            setStatusError(null);
+          }
+        }}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>
+          {nextStatus === 'CLOSED' ? 'Đóng tin tuyển dụng?' : 'Mở lại tin tuyển dụng?'}
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            {nextStatus === 'CLOSED'
+              ? `Ứng viên sẽ không thể nộp hồ sơ mới cho vị trí “${jobToUpdate?.title ?? ''}”.`
+              : `Tin “${jobToUpdate?.title ?? ''}” sẽ hiển thị lại và nhận hồ sơ ứng tuyển.`}
+          </DialogContentText>
+          {statusError && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {statusError}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => {
+              setJobToUpdate(null);
+              setStatusError(null);
+            }}
+            disabled={updatingJobId !== null}
+          >
+            Hủy
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleUpdateStatus}
+            disabled={!nextStatus || updatingJobId !== null}
+          >
+            {updatingJobId !== null ? (
+              <CircularProgress size={18} color="inherit" />
+            ) : nextStatus === 'CLOSED' ? (
+              'Đóng tin'
+            ) : (
+              'Mở lại'
+            )}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

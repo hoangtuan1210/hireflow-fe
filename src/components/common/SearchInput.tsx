@@ -7,14 +7,20 @@ import { Search, X } from 'lucide-react';
 interface SearchInputProps {
   value: string;
   onChange: (val: string) => void;
+  onFocus?: React.FocusEventHandler<HTMLInputElement>;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+  inputRef?: React.Ref<HTMLInputElement>;
   placeholder?: string;
-  width?: any;
+  width?: number | string | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', number | string>>;
   sx?: SxProps<Theme>;
 }
 
 export const SearchInput: React.FC<SearchInputProps> = ({
   value,
   onChange,
+  onFocus,
+  onKeyDown,
+  inputRef,
   placeholder = 'Tìm kiếm...',
   width = 260,
   sx,
@@ -22,18 +28,21 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   return (
     <TextField
       size="small"
+      inputRef={inputRef}
       value={value}
       onChange={(e) => onChange(e.target.value)}
+      onFocus={onFocus}
+      onKeyDown={onKeyDown}
       placeholder={placeholder}
       sx={{
         width,
         '& .MuiOutlinedInput-root': {
-          bgcolor: '#FFFFFF',
+          bgcolor: 'background.paper',
           borderRadius: 1.5,
           fontSize: '0.8125rem',
           height: 34,
           '& fieldset': {
-            borderColor: '#E4E4E7',
+            borderColor: 'divider',
           },
           '&:hover fieldset': {
             borderColor: '#D4D4D8',

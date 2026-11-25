@@ -2,14 +2,31 @@
 
 import { createTheme } from '@mui/material/styles';
 
-const theme = createTheme({
+export type ThemeMode = 'light' | 'dark';
+
+const getTheme = (mode: ThemeMode) => {
+  const isDark = mode === 'dark';
+  const colors = {
+    textPrimary: isDark ? '#FAFAFA' : '#09090B',
+    textBody: isDark ? '#E4E4E7' : '#27272A',
+    textSecondary: isDark ? '#A1A1AA' : '#71717A',
+    textMuted: isDark ? '#71717A' : '#A1A1AA',
+    surface: isDark ? '#18181B' : '#FFFFFF',
+    surfaceSubtle: isDark ? '#27272A' : '#FAFAFA',
+    border: isDark ? '#3F3F46' : '#E4E4E7',
+    borderSubtle: isDark ? '#27272A' : '#F4F4F5',
+    button: isDark ? '#F4F4F5' : '#18181B',
+    buttonText: isDark ? '#18181B' : '#FFFFFF',
+  };
+
+  return createTheme({
   palette: {
-    mode: 'light',
+    mode,
     primary: {
-      main: '#18181B', // Deep Charcoal / Zinc 900
-      light: '#27272A',
-      dark: '#09090B',
-      contrastText: '#FFFFFF',
+      main: colors.button,
+      light: isDark ? '#FFFFFF' : '#27272A',
+      dark: isDark ? '#D4D4D8' : '#09090B',
+      contrastText: colors.buttonText,
     },
     secondary: {
       main: '#71717A', // Neutral Zinc 500
@@ -17,14 +34,14 @@ const theme = createTheme({
       dark: '#52525B',
     },
     background: {
-      default: '#FAFAFA', // Warm off-white
-      paper: '#FFFFFF',
+      default: isDark ? '#09090B' : '#FAFAFA',
+      paper: colors.surface,
     },
     text: {
-      primary: '#09090B',
-      secondary: '#71717A',
+      primary: colors.textPrimary,
+      secondary: colors.textSecondary,
     },
-    divider: '#E4E4E7',
+    divider: colors.border,
     success: {
       main: '#15803D',
       light: '#F0FDF4',
@@ -48,56 +65,47 @@ const theme = createTheme({
   },
 
   typography: {
-    fontFamily: [
-      '-apple-system',
-      'BlinkMacSystemFont',
-      '"Inter"',
-      '"Segoe UI"',
-      'Roboto',
-      '"Helvetica Neue"',
-      'Arial',
-      'sans-serif',
-    ].join(','),
+    fontFamily: 'var(--font-roboto), Roboto, Arial, sans-serif',
     h4: {
       fontWeight: 600,
       fontSize: '1.5rem',
       letterSpacing: '-0.025em',
-      color: '#09090B',
+      color: colors.textPrimary,
     },
     h5: {
       fontWeight: 600,
       fontSize: '1.1875rem',
       letterSpacing: '-0.02em',
-      color: '#09090B',
+      color: colors.textPrimary,
     },
     h6: {
       fontWeight: 600,
       fontSize: '0.9375rem',
       letterSpacing: '-0.015em',
-      color: '#09090B',
+      color: colors.textPrimary,
     },
     subtitle1: {
       fontSize: '0.875rem',
-      color: '#71717A',
+      color: colors.textSecondary,
     },
     subtitle2: {
       fontSize: '0.8125rem',
       fontWeight: 500,
-      color: '#71717A',
+      color: colors.textSecondary,
     },
     body1: {
       fontSize: '0.875rem',
-      color: '#27272A',
+      color: colors.textBody,
       lineHeight: 1.5,
     },
     body2: {
       fontSize: '0.8125rem',
-      color: '#71717A',
+      color: colors.textSecondary,
       lineHeight: 1.45,
     },
     caption: {
       fontSize: '0.75rem',
-      color: '#A1A1AA',
+      color: colors.textMuted,
     },
     button: {
       textTransform: 'none',
@@ -125,22 +133,22 @@ const theme = createTheme({
           transition: 'all 0.15s ease-in-out',
         },
         contained: {
-          backgroundColor: '#18181B',
-          color: '#FFFFFF',
-          border: '1px solid #18181B',
+          backgroundColor: colors.button,
+          color: colors.buttonText,
+          border: `1px solid ${colors.button}`,
           '&:hover': {
-            backgroundColor: '#27272A',
-            borderColor: '#27272A',
+            backgroundColor: isDark ? '#E4E4E7' : '#27272A',
+            borderColor: isDark ? '#E4E4E7' : '#27272A',
             boxShadow: 'none',
           },
         },
         outlined: {
-          borderColor: '#E4E4E7',
-          color: '#18181B',
-          backgroundColor: '#FFFFFF',
+          borderColor: colors.border,
+          color: colors.textPrimary,
+          backgroundColor: colors.surface,
           '&:hover': {
-            borderColor: '#D4D4D8',
-            backgroundColor: '#F4F4F5',
+            borderColor: isDark ? '#52525B' : '#D4D4D8',
+            backgroundColor: colors.surfaceSubtle,
           },
         },
       },
@@ -152,8 +160,8 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 8,
-          border: '1px solid #E4E4E7',
-          backgroundColor: '#FFFFFF',
+          border: `1px solid ${colors.border}`,
+          backgroundColor: colors.surface,
         },
       },
     },
@@ -164,8 +172,8 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 8,
-          border: '1px solid #E4E4E7',
-          backgroundColor: '#FFFFFF',
+          border: `1px solid ${colors.border}`,
+          backgroundColor: colors.surface,
           boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.02)',
         },
       },
@@ -173,19 +181,19 @@ const theme = createTheme({
     MuiTableCell: {
       styleOverrides: {
         head: {
-          backgroundColor: '#FAFAFA',
+          backgroundColor: colors.surfaceSubtle,
           fontWeight: 600,
-          color: '#71717A',
+          color: colors.textSecondary,
           fontSize: '0.75rem',
           letterSpacing: '0.02em',
-          borderBottom: '1px solid #E4E4E7',
+          borderBottom: `1px solid ${colors.border}`,
           padding: '10px 14px',
         },
         body: {
           fontSize: '0.8125rem',
-          borderBottom: '1px solid #F4F4F5',
+          borderBottom: `1px solid ${colors.borderSubtle}`,
           padding: '12px 14px',
-          color: '#27272A',
+          color: colors.textBody,
         },
       },
     },
@@ -202,11 +210,12 @@ const theme = createTheme({
     MuiDivider: {
       styleOverrides: {
         root: {
-          borderColor: '#E4E4E7',
+          borderColor: colors.border,
         },
       },
     },
   },
-});
+  });
+};
 
-export default theme;
+export default getTheme;

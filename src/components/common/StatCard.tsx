@@ -68,9 +68,11 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
             </Box>
           )}
 
-          <Typography variant="caption" sx={{ color: '#A1A1AA', fontSize: '0.75rem' }}>
-            {subValue || changePeriod}
-          </Typography>
+          {(subValue || change !== undefined) && (
+            <Typography variant="caption" sx={{ color: '#A1A1AA', fontSize: '0.75rem' }}>
+              {subValue || changePeriod}
+            </Typography>
+          )}
         </Box>
       </CardContent>
     </Card>

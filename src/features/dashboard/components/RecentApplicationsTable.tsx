@@ -35,7 +35,7 @@ export const RecentApplicationsTable: React.FC<RecentApplicationsTableProps> = R
           </Typography>
         }
         subheader="Các ứng viên nộp đơn gần nhất vào hệ thống"
-        subheaderTypographyProps={{ fontSize: '0.75rem', color: '#71717A' }}
+        slotProps={{ subheader: { sx: { fontSize: '0.75rem', color: '#71717A' } } }}
         action={
           <Button
             component={NextLink}
@@ -63,17 +63,22 @@ export const RecentApplicationsTable: React.FC<RecentApplicationsTableProps> = R
                 <TableCell>Ứng viên</TableCell>
                 <TableCell>Vị trí</TableCell>
                 <TableCell>Giai đoạn</TableCell>
-                <TableCell>Đánh giá CV</TableCell>
                 <TableCell align="right">Thời gian</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
+              {candidates.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={4} align="center" sx={{ py: 4, color: '#71717A' }}>
+                    Chưa có hồ sơ trong khoảng thời gian này.
+                  </TableCell>
+                </TableRow>
+              )}
               {candidates.map((candidate) => (
                 <TableRow
                   key={candidate.id}
                   hover
                   sx={{
-                    cursor: 'pointer',
                     '&:last-child td, &:last-child th': { border: 0 },
                     '&:hover': { bgcolor: '#FAFAFA' },
                   }}
@@ -85,7 +90,9 @@ export const RecentApplicationsTable: React.FC<RecentApplicationsTableProps> = R
                         src={candidate.avatarUrl}
                         alt={candidate.fullName}
                         sx={{ width: 28, height: 28, fontSize: '0.75rem' }}
-                      />
+                      >
+                        {candidate.fullName.slice(0, 1).toUpperCase()}
+                      </Avatar>
                       <Box>
                         <Typography variant="body2" sx={{ fontWeight: 500, color: '#09090B', fontSize: '0.8125rem' }}>
                           {candidate.fullName}
@@ -107,18 +114,6 @@ export const RecentApplicationsTable: React.FC<RecentApplicationsTableProps> = R
                   {/* Status */}
                   <TableCell>
                     <StatusChip status={candidate.stage} size="small" />
-                  </TableCell>
-
-                  {/* Rating */}
-                  <TableCell>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.75rem', color: '#18181B' }}>
-                        {candidate.rating.toFixed(1)}
-                      </Typography>
-                      <Typography variant="caption" sx={{ color: '#A1A1AA', fontSize: '0.6875rem' }}>
-                        / 5.0
-                      </Typography>
-                    </Box>
                   </TableCell>
 
                   {/* Applied Time */}

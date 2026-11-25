@@ -9,15 +9,9 @@ export const PIPELINE_STAGES_CONFIG: PipelineStageConfig[] = [
   },
   {
     key: 'SCREENING',
-    label: 'Sơ loại CV',
-    dotColor: '#D97706',
-    description: 'Đang rà soát năng lực và kinh nghiệm',
-  },
-  {
-    key: 'SHORTLISTED',
-    label: 'Đạt yêu cầu',
+    label: 'Đang xét duyệt',
     dotColor: '#2563EB',
-    description: 'Đã qua vòng lọc, sẵn sàng mời phỏng vấn',
+    description: 'Đang rà soát hồ sơ và đánh giá mức độ phù hợp',
   },
   {
     key: 'INTERVIEW',
@@ -42,6 +36,12 @@ export const PIPELINE_STAGES_CONFIG: PipelineStageConfig[] = [
     label: 'Từ chối',
     dotColor: '#DC2626',
     description: 'Hồ sơ chưa phù hợp hoặc ứng viên từ chối',
+  },
+  {
+    key: 'WITHDRAWN',
+    label: 'Đã rút hồ sơ',
+    dotColor: '#71717A',
+    description: 'Ứng viên đã rút hồ sơ ứng tuyển',
   },
 ];
 

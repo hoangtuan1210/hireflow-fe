@@ -15,28 +15,32 @@ import {
   useSensor,
   useSensors,
   DragStartEvent,
-  DragOverEvent,
   DragEndEvent,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates, arrayMove } from '@dnd-kit/sortable';
 import { ApplicationStage } from '@/types';
-import { PIPELINE_STAGES_CONFIG, INITIAL_KANBAN_CANDIDATES } from '../mock-data';
+import { applicationService } from '@/services/applicationService';
+import { PIPELINE_STAGES_CONFIG } from '../mock-data';
 import { KanbanCandidateItem } from '../types';
 import KanbanColumn from './KanbanColumn';
 import KanbanCard from './KanbanCard';
 
 interface KanbanBoardProps {
+  initialCandidates: KanbanCandidateItem[];
   searchTerm?: string;
   selectedJobId?: string;
 }
 
 export const KanbanBoard: React.FC<KanbanBoardProps> = ({
+  initialCandidates,
   searchTerm = '',
   selectedJobId = 'all',
 }) => {
-  const [candidates, setCandidates] = useState<KanbanCandidateItem[]>(INITIAL_KANBAN_CANDIDATES);
+  const [candidates, setCandidates] = useState<KanbanCandidateItem[]>(initialCandidates);
   const [activeCandidate, setActiveCandidate] = useState<KanbanCandidateItem | null>(null);
   const [notification, setNotification] = useState<string | null>(null);
+  const [notificationSeverity, setNotificationSeverity] = useState<'success' | 'error'>('success');
+  const [updatingCandidateId, setUpdatingCandidateId] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -49,70 +53,32 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
     })
   );
 
-  // Helper to find column stage key from an id (which could be stage key or candidate id)
+  const toPipelineStage = useCallback((stage: ApplicationStage): ApplicationStage =>
+    stage === 'SHORTLISTED' ? 'SCREENING' : stage,
+  []);
+
   const findStage = useCallback((id: string): ApplicationStage | null => {
-    // Check if id is directly a stage key
     const isStageKey = PIPELINE_STAGES_CONFIG.some((s) => s.key === id);
     if (isStageKey) return id as ApplicationStage;
 
-    // Check if id is a candidate id
     const candidate = candidates.find((c) => c.id === id);
-    return candidate ? candidate.stage : null;
-  }, [candidates]);
+    return candidate ? toPipelineStage(candidate.stage) : null;
+  }, [candidates, toPipelineStage]);
 
-  // Handle Drag Start
   const handleDragStart = useCallback((event: DragStartEvent) => {
+    if (updatingCandidateId) return;
     const { active } = event;
     const item = candidates.find((c) => c.id === active.id);
     if (item) {
       setActiveCandidate(item);
     }
-  }, [candidates]);
+  }, [candidates, updatingCandidateId]);
 
-  // Handle Drag Over (smooth transition across columns)
-  const handleDragOver = useCallback((event: DragOverEvent) => {
-    const { active, over } = event;
-    if (!over) return;
-
-    const activeId = String(active.id);
-    const overId = String(over.id);
-
-    if (activeId === overId) return;
-
-    const activeStage = findStage(activeId);
-    const overStage = findStage(overId);
-
-    if (!activeStage || !overStage || activeStage === overStage) {
-      return;
-    }
-
-    setCandidates((prev) => {
-      const activeIndex = prev.findIndex((c) => c.id === activeId);
-      if (activeIndex === -1) return prev;
-
-      const updated = [...prev];
-      const activeItem = { ...updated[activeIndex], stage: overStage };
-      updated.splice(activeIndex, 1);
-
-      // If dropped over a specific candidate in that column, insert before or after
-      const overIndex = updated.findIndex((c) => c.id === overId);
-      if (overIndex !== -1) {
-        updated.splice(overIndex, 0, activeItem);
-      } else {
-        // Appended to the column
-        updated.push(activeItem);
-      }
-
-      return updated;
-    });
-  }, [findStage]);
-
-  // Handle Drag End
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
+  const handleDragEnd = useCallback(async (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveCandidate(null);
 
-    if (!over) return;
+    if (!over || updatingCandidateId) return;
 
     const activeId = String(active.id);
     const overId = String(over.id);
@@ -123,7 +89,6 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
     if (!activeStage || !overStage) return;
 
     if (activeStage === overStage) {
-      // Reorder within the same column
       setCandidates((prev) => {
         const activeIndex = prev.findIndex((c) => c.id === activeId);
         const overIndex = prev.findIndex((c) => c.id === overId);
@@ -133,23 +98,32 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         return prev;
       });
     } else {
-      // Finalize move to new stage
       const movedCandidate = candidates.find((c) => c.id === activeId);
       const stageConfig = PIPELINE_STAGES_CONFIG.find((s) => s.key === overStage);
+      if (!movedCandidate || !stageConfig) return;
 
-      setCandidates((prev) =>
-        prev.map((c) => (c.id === activeId ? { ...c, stage: overStage } : c))
-      );
-
-      if (movedCandidate && stageConfig) {
+      try {
+        setUpdatingCandidateId(activeId);
+        const updatedApplication = await applicationService.updateStatus(activeId, overStage);
+        setCandidates((prev) => prev.map((candidate) =>
+          candidate.id === activeId
+            ? { ...candidate, stage: updatedApplication.status }
+            : candidate
+        ));
+        setNotificationSeverity('success');
         setNotification(
           `Đã chuyển "${movedCandidate.fullName}" sang giai đoạn "${stageConfig.label}"`
         );
+      } catch (error) {
+        console.error('Lỗi khi cập nhật giai đoạn hồ sơ:', error);
+        setNotificationSeverity('error');
+        setNotification('Không thể cập nhật giai đoạn hồ sơ. Vui lòng thử lại.');
+      } finally {
+        setUpdatingCandidateId(null);
       }
     }
-  }, [candidates, findStage]);
+  }, [candidates, findStage, updatingCandidateId]);
 
-  // Filter candidates based on search & job filter
   const filteredCandidates = useMemo(() => {
     return candidates.filter((item) => {
       const matchesSearch =
@@ -169,23 +143,25 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         sensors={sensors}
         collisionDetection={closestCorners}
         onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
+        onDragCancel={() => setActiveCandidate(null)}
       >
-        <Box sx={{ display: 'flex', gap: 2, minWidth: 1200 }}>
+        <Box sx={{ display: 'flex', gap: 2, minWidth: PIPELINE_STAGES_CONFIG.length * 280 }}>
           {PIPELINE_STAGES_CONFIG.map((stage) => {
-            const stageCandidates = filteredCandidates.filter((c) => c.stage === stage.key);
+            const stageCandidates = filteredCandidates.filter(
+              (candidate) => toPipelineStage(candidate.stage) === stage.key
+            );
             return (
               <KanbanColumn
                 key={stage.key}
                 stage={stage}
                 candidates={stageCandidates}
+                updatingCandidateId={updatingCandidateId}
               />
             );
           })}
         </Box>
 
-        {/* Drag Overlay Preview - Flat & Clean, No Tilt / No Drop Animation */}
         <DragOverlay dropAnimation={null}>
           {activeCandidate ? (
             <Box sx={{ width: 280 }}>
@@ -195,7 +171,6 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         </DragOverlay>
       </DndContext>
 
-      {/* Notification Toast */}
       <Snackbar
         open={Boolean(notification)}
         autoHideDuration={3000}
@@ -204,7 +179,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
       >
         <Alert
           onClose={() => setNotification(null)}
-          severity="success"
+          severity={notificationSeverity}
           sx={{
             bgcolor: '#18181B',
             color: '#FFFFFF',

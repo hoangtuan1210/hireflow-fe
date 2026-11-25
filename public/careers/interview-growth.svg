@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="900" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BCD5FF"/>
+      <stop offset="1" stop-color="#6F9FEA"/>
+    </linearGradient>
+    <linearGradient id="table" x1="236" y1="302" x2="760" y2="400" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4779C3"/>
+      <stop offset="1" stop-color="#234D8F"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h900v440H0z"/>
+  <circle cx="735" cy="93" r="61" fill="#fff" fill-opacity=".22"/>
+  <circle cx="174" cy="350" r="150" fill="#fff" fill-opacity=".14"/>
+  <rect x="165" y="66" width="570" height="260" rx="26" fill="#fff" fill-opacity=".35"/>
+  <rect x="194" y="92" width="512" height="212" rx="15" fill="#EAF2FF" fill-opacity=".74"/>
+  <path d="M210 130h480" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>
+  <circle cx="238" cy="111" r="5" fill="#7DA3DD"/>
+  <circle cx="258" cy="111" r="5" fill="#7DA3DD"/>
+  <circle cx="278" cy="111" r="5" fill="#7DA3DD"/>
+  <path d="M230 365c3-63 12-102 28-126 11-17 27-26 46-26 19 0 35 10 46 29 14 24 22 63 25 123H230Z" fill="#315B9F"/>
+  <circle cx="304" cy="196" r="36" fill="#B96F55"/>
+  <path d="M268 197c0-32 17-53 43-53 25 0 42 19 42 43-14-7-27-17-35-29-8 16-24 29-50 39Z" fill="#263D61"/>
+  <path d="M560 365c3-63 12-102 28-126 11-17 27-26 46-26 19 0 35 10 46 29 14 24 22 63 25 123H560Z" fill="#194477"/>
+  <circle cx="634" cy="196" r="36" fill="#D99A70"/>
+  <path d="M598 197c0-32 17-53 43-53 25 0 42 19 42 43-14-7-27-17-35-29-8 16-24 29-50 39Z" fill="#263D61"/>
+  <path d="M331 317c72-17 162-17 234 0l44 46H287l44-46Z" fill="url(#table)"/>
+  <rect x="405" y="277" width="91" height="57" rx="9" fill="#fff"/>
+  <rect x="414" y="286" width="73" height="40" rx="5" fill="#DBEAFE"/>
+  <path d="m432 306 11 10 25-26" stroke="#3471CA" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45 77h74m-37-37v74" stroke="#fff" stroke-opacity=".4" stroke-width="7" stroke-linecap="round"/>
+</svg>

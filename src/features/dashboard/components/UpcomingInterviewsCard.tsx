@@ -28,8 +28,8 @@ export const UpcomingInterviewsCard: React.FC<UpcomingInterviewsCardProps> = Rea
             Lịch phỏng vấn
           </Typography>
         }
-        subheader="Hôm nay & ngày mai"
-        subheaderTypographyProps={{ fontSize: '0.75rem', color: '#71717A' }}
+        subheader="Lịch sắp diễn ra trong 7 ngày tới"
+        slotProps={{ subheader: { sx: { fontSize: '0.75rem', color: '#71717A' } } }}
         action={
           <Button
             component={NextLink}
@@ -50,14 +50,20 @@ export const UpcomingInterviewsCard: React.FC<UpcomingInterviewsCardProps> = Rea
       />
 
       <CardContent sx={{ flex: 1, p: 2, pt: 1, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+        {interviews.length === 0 && (
+          <Typography variant="body2" sx={{ color: '#71717A', textAlign: 'center', py: 4 }}>
+            Chưa có lịch phỏng vấn trong 7 ngày tới.
+          </Typography>
+        )}
         {interviews.map((item, idx) => (
           <Box key={item.id}>
             <Box
               sx={{
                 p: 1.5,
                 borderRadius: 1.5,
-                bgcolor: '#FAFAFA',
-                border: '1px solid #E4E4E7',
+                bgcolor: (theme) => theme.palette.background.default,
+                border: '1px solid',
+                borderColor: 'divider',
                 transition: 'border-color 0.15s ease',
                 '&:hover': {
                   borderColor: '#D4D4D8',
@@ -70,7 +76,9 @@ export const UpcomingInterviewsCard: React.FC<UpcomingInterviewsCardProps> = Rea
                     src={item.candidateAvatar}
                     alt={item.candidateName}
                     sx={{ width: 26, height: 26 }}
-                  />
+                  >
+                    {item.candidateName.slice(0, 1).toUpperCase()}
+                  </Avatar>
                   <Box>
                     <Typography variant="body2" sx={{ fontWeight: 500, color: '#09090B', fontSize: '0.8125rem' }}>
                       {item.candidateName}
@@ -87,7 +95,7 @@ export const UpcomingInterviewsCard: React.FC<UpcomingInterviewsCardProps> = Rea
                     fontFamily: 'monospace',
                     fontWeight: 500,
                     fontSize: '0.6875rem',
-                    bgcolor: '#F4F4F5',
+                    bgcolor: 'action.hover',
                     px: 0.75,
                     py: 0.25,
                     borderRadius: 1,
@@ -104,7 +112,7 @@ export const UpcomingInterviewsCard: React.FC<UpcomingInterviewsCardProps> = Rea
 
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="caption" sx={{ color: '#A1A1AA', fontSize: '0.6875rem' }}>
-                  PV: {item.interviewers[0]}
+                  PV: {item.interviewers[0] || 'Chưa phân công'}
                 </Typography>
 
                 {item.meetingUrl && (

@@ -10,15 +10,19 @@ import { KanbanCandidateItem } from '../types';
 interface KanbanCardProps {
   candidate: KanbanCandidateItem;
   isOverlay?: boolean;
+  isUpdating?: boolean;
 }
 
-export const KanbanCard: React.FC<KanbanCardProps> = ({ candidate, isOverlay = false }) => {
+export const KanbanCard: React.FC<KanbanCardProps> = ({
+  candidate,
+  isOverlay = false,
+  isUpdating = false,
+}) => {
   const {
     attributes,
     listeners,
     setNodeRef,
     transform,
-    transition,
     isDragging,
   } = useSortable({
     id: candidate.id,
@@ -26,7 +30,7 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ candidate, isOverlay = f
       type: 'Candidate',
       candidate,
     },
-    disabled: isOverlay,
+    disabled: isOverlay || isUpdating,
   });
 
   const style = {
@@ -118,12 +122,14 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({ candidate, isOverlay = f
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {/* Rating */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, color: '#D97706' }}>
-            <Star size={12} fill="#D97706" color="#D97706" />
-            <Typography variant="caption" sx={{ fontWeight: 600, fontSize: '0.6875rem', color: '#18181B' }}>
-              {candidate.rating.toFixed(1)}
-            </Typography>
-          </Box>
+          {candidate.rating !== undefined && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, color: '#D97706' }}>
+              <Star size={12} fill="#D97706" color="#D97706" />
+              <Typography variant="caption" sx={{ fontWeight: 600, fontSize: '0.6875rem', color: '#18181B' }}>
+                {candidate.rating.toFixed(1)}
+              </Typography>
+            </Box>
+          )}
 
           {/* Notes count */}
           {candidate.notesCount !== undefined && candidate.notesCount > 0 && (

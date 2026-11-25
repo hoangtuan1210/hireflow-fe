@@ -1,10 +1,65 @@
 'use client';
 
-import React from 'react';
-import { Box, Paper, Typography, TextField, Button, Link as MuiLink } from '@mui/material';
+import React, { FormEvent, useState } from 'react';
+import { Alert, Box, Paper, Typography, TextField, Button, Link as MuiLink, CircularProgress } from '@mui/material';
 import NextLink from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  authService,
+  getAuthErrorMessage,
+  isDashboardAdmin,
+  saveAuthSession,
+} from '@/services/authService';
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [organizationName, setOrganizationName] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+
+    if (!fullName.trim() || !organizationName.trim()) {
+      setError('Vui lòng nhập họ tên và tên tổ chức.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Mật khẩu phải có ít nhất 6 ký tự.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Mật khẩu xác nhận không khớp.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const session = await authService.register({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+        organizationName: organizationName.trim(),
+      });
+      if (!isDashboardAdmin(session.user.role)) {
+        setError('Không thể cấp quyền quản trị cho tài khoản này. Vui lòng liên hệ quản trị viên.');
+        return;
+      }
+
+      saveAuthSession(session);
+      router.replace('/dashboard');
+    } catch (requestError: unknown) {
+      setError(getAuthErrorMessage(requestError, 'Đăng ký thất bại. Vui lòng thử lại.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -51,11 +106,18 @@ export default function RegisterPage() {
           Bắt đầu thiết lập quy trình tuyển dụng
         </Typography>
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+
+        <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <TextField
             label="Họ và tên"
             fullWidth
             size="small"
+            autoComplete="name"
+            required
+            slotProps={{ htmlInput: { maxLength: 150 } }}
+            value={fullName}
+            onChange={(event) => setFullName(event.target.value)}
             sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, '& fieldset': { borderColor: '#E4E4E7' } } }}
           />
           <TextField
@@ -63,12 +125,20 @@ export default function RegisterPage() {
             type="email"
             fullWidth
             size="small"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, '& fieldset': { borderColor: '#E4E4E7' } } }}
           />
           <TextField
             label="Tên tổ chức"
             fullWidth
             size="small"
+            required
+            slotProps={{ htmlInput: { maxLength: 200 } }}
+            value={organizationName}
+            onChange={(event) => setOrganizationName(event.target.value)}
             sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, '& fieldset': { borderColor: '#E4E4E7' } } }}
           />
           <TextField
@@ -76,13 +146,30 @@ export default function RegisterPage() {
             type="password"
             fullWidth
             size="small"
+            autoComplete="new-password"
+            required
+            slotProps={{ htmlInput: { minLength: 6, maxLength: 50 } }}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, '& fieldset': { borderColor: '#E4E4E7' } } }}
+          />
+          <TextField
+            label="Xác nhận mật khẩu"
+            type="password"
+            fullWidth
+            size="small"
+            autoComplete="new-password"
+            required
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
             sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, '& fieldset': { borderColor: '#E4E4E7' } } }}
           />
           <Button
-            component={NextLink}
-            href="/dashboard"
+            type="submit"
             variant="contained"
             fullWidth
+            disabled={loading}
+            startIcon={loading ? <CircularProgress size={16} color="inherit" /> : undefined}
             sx={{
               mt: 1,
               fontWeight: 500,
@@ -93,7 +180,7 @@ export default function RegisterPage() {
               '&:hover': { bgcolor: '#27272A' },
             }}
           >
-            Đăng ký và bắt đầu
+            {loading ? 'Đang tạo tài khoản...' : 'Đăng ký và bắt đầu'}
           </Button>
         </Box>
 

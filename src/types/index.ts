@@ -68,7 +68,7 @@ export interface Candidate {
   appliedJobTitle: string;
   appliedJobId: string;
   stage: ApplicationStage;
-  rating: number; // 1 to 5
+  rating?: number;
   experienceYears?: number;
   appliedAt: string;
   resumeUrl?: string;
@@ -111,13 +111,13 @@ export interface MonthlyTrend {
 
 export interface DashboardMetricSummary {
   totalCandidates: number;
-  candidatesGrowth: number;
+  candidatesGrowth?: number;
   activeJobs: number;
   expiringJobs: number;
   interviewsToday: number;
   interviewsWeek: number;
-  hireRate: number;
-  hireRateGrowth: number;
+  hireRate: number | null;
+  hireRateGrowth?: number;
 }
 
 export interface DashboardData {

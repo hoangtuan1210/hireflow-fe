@@ -8,18 +8,20 @@ import { DashboardMetricSummary } from '@/types';
 
 interface DashboardStatsGridProps {
   summary: DashboardMetricSummary;
+  periodLabel: string;
 }
 
-export const DashboardStatsGrid: React.FC<DashboardStatsGridProps> = React.memo(({ summary }) => {
+export const DashboardStatsGrid: React.FC<DashboardStatsGridProps> = React.memo(({ summary, periodLabel }) => {
   return (
     <Grid container spacing={2}>
       {/* 1. Total Candidates */}
       <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
         <StatCard
-          title="Tổng số ứng viên"
+          title="Ứng viên có hồ sơ"
           value={summary.totalCandidates.toLocaleString('vi-VN')}
           change={summary.candidatesGrowth}
           changePeriod="so với tháng trước"
+          subValue={periodLabel}
           icon={<Users size={16} />}
         />
       </Grid>
@@ -30,7 +32,7 @@ export const DashboardStatsGrid: React.FC<DashboardStatsGridProps> = React.memo(
           title="Tin tuyển dụng đang mở"
           value={summary.activeJobs}
           icon={<Briefcase size={16} />}
-          subValue={`${summary.expiringJobs} tin sắp hết hạn`}
+          subValue={`${summary.expiringJobs} tin hết hạn trong 7 ngày`}
         />
       </Grid>
 
@@ -40,7 +42,7 @@ export const DashboardStatsGrid: React.FC<DashboardStatsGridProps> = React.memo(
           title="Lịch phỏng vấn hôm nay"
           value={summary.interviewsToday}
           icon={<Calendar size={16} />}
-          subValue={`${summary.interviewsWeek} lịch trong tuần`}
+          subValue={`${summary.interviewsWeek} lịch trong 7 ngày`}
         />
       </Grid>
 
@@ -48,9 +50,10 @@ export const DashboardStatsGrid: React.FC<DashboardStatsGridProps> = React.memo(
       <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
         <StatCard
           title="Tỷ lệ nhận việc"
-          value={`${summary.hireRate}%`}
+          value={summary.hireRate === null ? '—' : `${summary.hireRate}%`}
           change={summary.hireRateGrowth}
           changePeriod="so với quý trước"
+          subValue="trên hồ sơ đã có kết quả trong kỳ"
           icon={<Award size={16} />}
         />
       </Grid>

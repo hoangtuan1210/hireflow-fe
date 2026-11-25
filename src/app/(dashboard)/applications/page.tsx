@@ -1,30 +1,74 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Box,
-  Button,
   FormControl,
   Select,
   MenuItem,
   Typography,
+  Alert,
+  CircularProgress,
 } from '@mui/material';
-import { Plus, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import SearchInput from '@/components/common/SearchInput';
 import KanbanBoard from '@/features/applications/components/KanbanBoard';
-
-const JOB_FILTER_OPTIONS = [
-  { id: 'all', title: 'Tất cả vị trí tuyển dụng' },
-  { id: 'job-1', title: 'Senior Fullstack Engineer' },
-  { id: 'job-2', title: 'Product Manager (SaaS ATS)' },
-  { id: 'job-3', title: 'UI/UX Product Designer' },
-  { id: 'job-4', title: 'DevOps & Cloud Engineer' },
-];
+import { candidateService, CandidateApiResponse } from '@/services/candidateService';
+import { KanbanCandidateItem } from '@/features/applications/types';
 
 export default function ApplicationsPipelinePage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedJobId, setSelectedJobId] = useState('all');
+  const [candidates, setCandidates] = useState<CandidateApiResponse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    candidateService.getCandidates()
+      .then((response) => {
+        if (active) setCandidates(response);
+      })
+      .catch((requestError: unknown) => {
+        console.error('Lỗi khi tải dữ liệu quy trình tuyển dụng:', requestError);
+        if (active) setError('Không thể tải dữ liệu quy trình tuyển dụng. Vui lòng thử lại.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const pipelineCandidates = useMemo<KanbanCandidateItem[]>(() =>
+    candidates.flatMap((candidate) => candidate.applications.map((application) => ({
+      id: application.id,
+      fullName: candidate.fullName,
+      email: candidate.email,
+      phone: candidate.phone,
+      appliedJobTitle: application.jobTitle,
+      appliedJobId: application.jobId,
+      stage: application.status,
+      appliedAt: new Date(application.appliedAt).toLocaleDateString('vi-VN'),
+      tags: [],
+    }))),
+  [candidates]);
+
+  const jobFilterOptions = useMemo(() => {
+    const jobs = new Map<string, string>();
+    candidates.forEach((candidate) => {
+      candidate.applications.forEach((application) => {
+        jobs.set(application.jobId, application.jobTitle);
+      });
+    });
+    return [
+      { id: 'all', title: 'Tất cả vị trí tuyển dụng' },
+      ...Array.from(jobs, ([id, title]) => ({ id, title })),
+    ];
+  }, [candidates]);
 
   return (
     <Box sx={{ pb: 3, display: 'flex', flexDirection: 'column', height: 'calc(100vh - 90px)' }}>
@@ -36,24 +80,6 @@ export default function ApplicationsPipelinePage() {
           { label: 'HireFlow', href: '/dashboard' },
           { label: 'Quy trình ứng tuyển' },
         ]}
-        actions={
-          <Button
-            variant="contained"
-            size="small"
-            startIcon={<Plus size={14} />}
-            sx={{
-              bgcolor: '#18181B',
-              color: '#FFFFFF',
-              fontWeight: 500,
-              borderRadius: 1.5,
-              height: 32,
-              fontSize: '0.8125rem',
-              '&:hover': { bgcolor: '#27272A' },
-            }}
-          >
-            Thêm ứng viên
-          </Button>
-        }
       />
 
       <Box
@@ -92,7 +118,7 @@ export default function ApplicationsPipelinePage() {
                 '&:hover fieldset': { borderColor: '#D4D4D8' },
               }}
             >
-              {JOB_FILTER_OPTIONS.map((opt) => (
+              {jobFilterOptions.map((opt) => (
                 <MenuItem key={opt.id} value={opt.id} sx={{ fontSize: '0.8125rem' }}>
                   {opt.title}
                 </MenuItem>
@@ -107,8 +133,20 @@ export default function ApplicationsPipelinePage() {
       </Box>
 
       {/* Drag & Drop Interactive Kanban Board */}
-      <Box sx={{ flex: 1, minHeight: 0 }}>
-        <KanbanBoard searchTerm={searchTerm} selectedJobId={selectedJobId} />
+      <Box sx={{ flex: 1, minHeight: 0, position: 'relative' }}>
+        {error ? (
+          <Alert severity="error">{error}</Alert>
+        ) : loading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+            <CircularProgress size={26} />
+          </Box>
+        ) : (
+          <KanbanBoard
+            initialCandidates={pipelineCandidates}
+            searchTerm={searchTerm}
+            selectedJobId={selectedJobId}
+          />
+        )}
       </Box>
     </Box>
   );

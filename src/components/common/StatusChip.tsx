@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { ApplicationStage, JobStatus, InterviewStatus } from '@/types';
 
 type AllStatus = ApplicationStage | JobStatus | InterviewStatus | string;
@@ -40,6 +41,8 @@ interface StatusChipProps {
 }
 
 export const StatusChip: React.FC<StatusChipProps> = ({ status, size = 'small' }) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const config = STATUS_CONFIG[status] || {
     label: status,
     dotColor: '#71717A',
@@ -55,9 +58,9 @@ export const StatusChip: React.FC<StatusChipProps> = ({ status, size = 'small' }
         px: size === 'small' ? 1 : 1.25,
         py: size === 'small' ? 0.35 : 0.5,
         borderRadius: '5px',
-        bgcolor: '#F4F4F5',
-        border: '1px solid #E4E4E7',
-        color: '#27272A',
+        bgcolor: isDark ? '#27272A' : '#F4F4F5',
+        border: `1px solid ${isDark ? '#3F3F46' : '#E4E4E7'}`,
+        color: theme.palette.text.primary,
         lineHeight: 1,
         whiteSpace: 'nowrap',
       }}
@@ -77,7 +80,7 @@ export const StatusChip: React.FC<StatusChipProps> = ({ status, size = 'small' }
         sx={{
           fontSize: size === 'small' ? '0.75rem' : '0.8125rem',
           fontWeight: 500,
-          color: '#27272A',
+          color: theme.palette.text.primary,
         }}
       >
         {config.label}

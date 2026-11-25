@@ -16,8 +16,8 @@ export interface KanbanCandidateItem {
   appliedJobTitle: string;
   appliedJobId: string;
   stage: ApplicationStage;
-  rating: number; // 1.0 - 5.0
-  experienceYears: number;
+  rating?: number;
+  experienceYears?: number;
   appliedAt: string;
   tags: string[];
   notesCount?: number;

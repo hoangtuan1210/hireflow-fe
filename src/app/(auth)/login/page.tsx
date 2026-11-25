@@ -1,10 +1,46 @@
 'use client';
 
-import React from 'react';
-import { Box, Paper, Typography, TextField, Button, Link as MuiLink } from '@mui/material';
+import React, { FormEvent, useState } from 'react';
+import { Alert, Box, Paper, Typography, TextField, Button, Link as MuiLink, CircularProgress } from '@mui/material';
 import NextLink from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  authService,
+  clearAuthSession,
+  getAuthErrorMessage,
+  isDashboardAdmin,
+  saveAuthSession,
+} from '@/services/authService';
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const session = await authService.login(email.trim(), password);
+      if (!isDashboardAdmin(session.user.role)) {
+        clearAuthSession();
+        setError('Tài khoản của bạn chưa có quyền Owner/Admin để truy cập dashboard.');
+        return;
+      }
+
+      saveAuthSession(session);
+      router.replace('/dashboard');
+    } catch (requestError: unknown) {
+      setError(getAuthErrorMessage(requestError, 'Đăng nhập thất bại. Vui lòng thử lại.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -51,13 +87,18 @@ export default function LoginPage() {
           Nhập thông tin tài khoản tuyển dụng
         </Typography>
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+
+        <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <TextField
             label="Email"
             type="email"
             fullWidth
             size="small"
-            defaultValue="hoangtuan@hireflow.io"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, '& fieldset': { borderColor: '#E4E4E7' } } }}
           />
           <TextField
@@ -65,14 +106,18 @@ export default function LoginPage() {
             type="password"
             fullWidth
             size="small"
-            defaultValue="••••••••"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
             sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, '& fieldset': { borderColor: '#E4E4E7' } } }}
           />
           <Button
-            component={NextLink}
-            href="/dashboard"
+            type="submit"
             variant="contained"
             fullWidth
+            disabled={loading}
+            startIcon={loading ? <CircularProgress size={16} color="inherit" /> : undefined}
             sx={{
               mt: 1,
               fontWeight: 500,
@@ -83,7 +128,7 @@ export default function LoginPage() {
               '&:hover': { bgcolor: '#27272A' },
             }}
           >
-            Vào Bảng điều khiển
+            {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </Button>
         </Box>
 

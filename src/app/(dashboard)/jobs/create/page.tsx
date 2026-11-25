@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Card,
@@ -20,7 +20,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 import NextLink from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { jobService } from '@/services/jobService';
 import {
   ArrowLeft,
@@ -30,7 +30,6 @@ import {
   X,
   MapPin,
   DollarSign,
-  Briefcase,
   Calendar,
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
@@ -88,6 +87,9 @@ const SUGGESTED_SKILLS = [
 
 export default function CreateJobPage() {
   const router = useRouter();
+  const params = useParams();
+  const jobId = params?.id as string | undefined;
+  const isEditMode = Boolean(jobId);
 
   // Form State
   const [title, setTitle] = useState('');
@@ -124,6 +126,49 @@ export default function CreateJobPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!jobId) return;
+
+    const loadJob = async () => {
+      try {
+        setLoading(true);
+        const res = await jobService.getJobById(jobId);
+        const job = res.data;
+        setTitle(job.title ?? '');
+        setSlug(job.slug ?? '');
+        setEmploymentType(job.employmentType ?? 'FULL_TIME');
+        setExperienceLevel(job.experienceLevel ?? 'Senior (4 - 6 năm)');
+        setLocation(job.location ?? 'Hà Nội (Hybrid)');
+        setIsNegotiable(!job.salaryMin && !job.salaryMax);
+        setSalaryMin(job.salaryMin ? String(job.salaryMin) : '');
+        setSalaryMax(job.salaryMax ? String(job.salaryMax) : '');
+        setCurrency(job.currency ?? 'VND');
+        setDeadline(job.deadline ? String(job.deadline).slice(0, 10) : '');
+        setSkills(job.skills ?? []);
+
+        const responsibilityMarker = '\n\n### Trách nhiệm công việc\n';
+        const descriptionText = job.description ?? '';
+        if (descriptionText.includes(responsibilityMarker)) {
+          const [summary, responsibilitiesText] = descriptionText.split(responsibilityMarker);
+          setDescription(summary);
+          setResponsibilities(responsibilitiesText);
+        } else {
+          setDescription(descriptionText);
+          setResponsibilities('');
+        }
+        setRequirements(job.requirements ?? '');
+        setBenefits(job.benefits ?? '');
+      } catch (err: unknown) {
+        const response = err as { response?: { data?: { message?: string } } };
+        setErrorMessage(response.response?.data?.message || 'Không thể tải thông tin tin tuyển dụng');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadJob();
+  }, [jobId]);
 
   // Auto-generate slug when title changes
   const handleTitleChange = (val: string) => {
@@ -186,20 +231,29 @@ export default function CreateJobPage() {
         skills,
       };
 
-      await jobService.createJob(payload);
+      if (isEditMode && jobId) {
+        await jobService.updateJob(jobId, payload);
+      } else {
+        await jobService.createJob(payload);
+      }
 
       setToastMessage(
-        jobStatus === 'PUBLISHED'
-          ? 'Tin tuyển dụng đã được xuất bản thành công!'
-          : 'Đã lưu bản nháp tin tuyển dụng thành công!'
+        isEditMode
+          ? 'Đã cập nhật tin tuyển dụng thành công!'
+          : jobStatus === 'PUBLISHED'
+            ? 'Tin tuyển dụng đã được xuất bản thành công!'
+            : 'Đã lưu bản nháp tin tuyển dụng thành công!'
       );
 
       setTimeout(() => {
         router.push('/jobs');
       }, 1000);
-    } catch (err: any) {
-      console.error('Failed to create job:', err);
-      const msg = err.response?.data?.message || err.message || 'Không thể tạo tin tuyển dụng. Vui lòng kiểm tra lại kết nối!';
+    } catch (err: unknown) {
+      console.error(isEditMode ? 'Failed to update job:' : 'Failed to create job:', err);
+      const error = err as { response?: { data?: { message?: string } }; message?: string };
+      const msg = error.response?.data?.message || error.message || (isEditMode
+        ? 'Không thể cập nhật tin tuyển dụng'
+        : 'Không thể tạo tin tuyển dụng');
       setErrorMessage(msg);
     } finally {
       setLoading(false);
@@ -213,12 +267,14 @@ export default function CreateJobPage() {
     <Box sx={{ pb: 5 }}>
       {/* Page Header */}
       <PageHeader
-        title="Đăng tin tuyển dụng mới"
-        subtitle="Soạn thảo yêu cầu vị trí, mức lương và công bố tin lên cổng tuyển dụng"
+        title={isEditMode ? 'Chỉnh sửa tin tuyển dụng' : 'Đăng tin tuyển dụng mới'}
+        subtitle={isEditMode
+          ? 'Cập nhật thông tin, yêu cầu và trạng thái của tin tuyển dụng'
+          : 'Soạn thảo yêu cầu vị trí, mức lương và công bố tin lên cổng tuyển dụng'}
         breadcrumbs={[
           { label: 'HireFlow', href: '/dashboard' },
           { label: 'Tin tuyển dụng', href: '/jobs' },
-          { label: 'Tạo mới' },
+          { label: isEditMode ? 'Chỉnh sửa' : 'Tạo mới' },
         ]}
         actions={
           <>
@@ -267,16 +323,16 @@ export default function CreateJobPage() {
               disabled={loading}
               startIcon={loading ? <CircularProgress size={14} color="inherit" /> : <Check size={14} />}
               sx={{
-                bgcolor: '#18181B',
+                bgcolor: '#2563EB',
                 color: '#FFFFFF',
                 borderRadius: 1.5,
                 height: 32,
                 fontSize: '0.8125rem',
                 fontWeight: 500,
-                '&:hover': { bgcolor: '#27272A' },
+                '&:hover': { bgcolor: '#1D4ED8' },
               }}
             >
-              {loading ? 'Đang xử lý...' : 'Xuất bản tin'}
+              {loading ? 'Đang xử lý...' : (isEditMode ? 'Cập nhật tin' : 'Xuất bản tin')}
             </Button>
           </>
         }
@@ -291,7 +347,7 @@ export default function CreateJobPage() {
               <CardHeader
                 title={<Typography variant="h6" sx={{ fontWeight: 600, fontSize: '0.9375rem', color: '#09090B' }}>1. Thông tin chung về vị trí</Typography>}
                 subheader="Tên chức danh, phòng ban và hình thức tuyển dụng"
-                subheaderTypographyProps={{ fontSize: '0.75rem', color: '#71717A' }}
+                slotProps={{ subheader: { sx: { fontSize: '0.75rem', color: '#71717A' } } }}
                 sx={{ p: 2, pb: 1 }}
               />
               <Divider />
@@ -393,7 +449,7 @@ export default function CreateJobPage() {
               <CardHeader
                 title={<Typography variant="h6" sx={{ fontWeight: 600, fontSize: '0.9375rem', color: '#09090B' }}>2. Đãi ngộ & Thời hạn tuyển dụng</Typography>}
                 subheader="Khung lương ngân sách và hạn chót nhận CV"
-                subheaderTypographyProps={{ fontSize: '0.75rem', color: '#71717A' }}
+                slotProps={{ subheader: { sx: { fontSize: '0.75rem', color: '#71717A' } } }}
                 sx={{ p: 2, pb: 1 }}
               />
               <Divider />
@@ -480,7 +536,7 @@ export default function CreateJobPage() {
               <CardHeader
                 title={<Typography variant="h6" sx={{ fontWeight: 600, fontSize: '0.9375rem', color: '#09090B' }}>3. Kỹ năng trọng tâm (Tags)</Typography>}
                 subheader="Các từ khóa kỹ thuật giúp lọc CV và ghép nối ứng viên phù hợp"
-                subheaderTypographyProps={{ fontSize: '0.75rem', color: '#71717A' }}
+                slotProps={{ subheader: { sx: { fontSize: '0.75rem', color: '#71717A' } } }}
                 sx={{ p: 2, pb: 1 }}
               />
               <Divider />
@@ -563,7 +619,7 @@ export default function CreateJobPage() {
               <CardHeader
                 title={<Typography variant="h6" sx={{ fontWeight: 600, fontSize: '0.9375rem', color: '#09090B' }}>4. Nội dung bản mô tả công việc (JD)</Typography>}
                 subheader="Chi tiết trách nhiệm, yêu cầu năng lực và phúc lợi"
-                subheaderTypographyProps={{ fontSize: '0.75rem', color: '#71717A' }}
+                slotProps={{ subheader: { sx: { fontSize: '0.75rem', color: '#71717A' } } }}
                 sx={{ p: 2, pb: 1 }}
               />
               <Divider />
@@ -623,7 +679,7 @@ export default function CreateJobPage() {
                   </Box>
                 }
                 subheader="Hiển thị trên trang Careers của ứng viên"
-                subheaderTypographyProps={{ fontSize: '0.6875rem' }}
+                slotProps={{ subheader: { sx: { fontSize: '0.6875rem' } } }}
                 sx={{ p: 2, pb: 1 }}
               />
               <Divider />
@@ -794,16 +850,16 @@ export default function CreateJobPage() {
                 disabled={loading}
                 startIcon={loading ? <CircularProgress size={14} color="inherit" /> : undefined}
                 sx={{
-                  bgcolor: '#18181B',
+                  bgcolor: '#2563EB',
                   color: '#FFFFFF',
                   fontWeight: 500,
                   fontSize: '0.8125rem',
                   py: 0.85,
                   borderRadius: 1.5,
-                  '&:hover': { bgcolor: '#27272A' },
+                  '&:hover': { bgcolor: '#1D4ED8' },
                 }}
               >
-                {loading ? 'Đang xử lý...' : 'Xuất bản tin tuyển dụng'}
+                {loading ? 'Đang xử lý...' : (isEditMode ? 'Cập nhật tin tuyển dụng' : 'Xuất bản tin tuyển dụng')}
               </Button>
             </Card>
           </Box>
