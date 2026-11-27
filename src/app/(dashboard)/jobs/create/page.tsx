@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Box,
   Card,
@@ -33,6 +34,11 @@ import {
   Calendar,
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
+import { jobContentToHtml, jobContentToPlainText } from '@/utils/jobContent';
+
+const RichTextEditor = dynamic(() => import('@/components/common/RichTextEditor'), {
+  ssr: false,
+});
 
 const DEPARTMENTS = [
   'Engineering / Công nghệ',
@@ -110,18 +116,18 @@ export default function CreateJobPage() {
   const [skillInput, setSkillInput] = useState('');
 
   // JD Contents
-  const [description, setDescription] = useState(
+  const [description, setDescription] = useState(jobContentToHtml(
     'Chúng tôi đang tìm kiếm Senior Fullstack Engineer tài năng để tham gia phát triển nền tảng HireFlow ATS phục vụ hàng nghìn doanh nghiệp.'
-  );
-  const [responsibilities, setResponsibilities] = useState(
+  ));
+  const [responsibilities, setResponsibilities] = useState(jobContentToHtml(
     '- Thiết kế, phát triển và tối ưu hóa hệ thống backend microservices và frontend web application.\n- Tối ưu hiệu năng, bảo mật cơ sở dữ liệu PostgreSQL và đảm bảo độ trễ thấp dưới 100ms.\n- Phối hợp chặt chẽ với Product Manager và UI/UX Designer trong quy trình Agile Scrum.'
-  );
-  const [requirements, setRequirements] = useState(
+  ));
+  const [requirements, setRequirements] = useState(jobContentToHtml(
     '- Tối thiểu 4+ năm kinh nghiệm làm việc với React, TypeScript và các ngôn ngữ backend (Go, Node.js hoặc Java).\n- Hiểu sâu về kiến trúc hệ thống phân tán, RESTful API và cơ sở dữ liệu quan hệ.\n- Tinh thần trách nhiệm cao, khả năng giải quyết vấn đề độc lập và chủ động.'
-  );
-  const [benefits, setBenefits] = useState(
+  ));
+  const [benefits, setBenefits] = useState(jobContentToHtml(
     '- Mức thu nhập cạnh tranh theo năng lực, thưởng hiệu quả kinh doanh và lương tháng 13.\n- Gói bảo hiểm sức khỏe cao cấp cho nhân viên và người thân.\n- Môi trường làm việc linh hoạt (Hybrid), máy tính xách tay cấu hình cao đời mới.'
-  );
+  ));
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -151,14 +157,14 @@ export default function CreateJobPage() {
         const descriptionText = job.description ?? '';
         if (descriptionText.includes(responsibilityMarker)) {
           const [summary, responsibilitiesText] = descriptionText.split(responsibilityMarker);
-          setDescription(summary);
-          setResponsibilities(responsibilitiesText);
+          setDescription(jobContentToHtml(summary));
+          setResponsibilities(jobContentToHtml(responsibilitiesText));
         } else {
-          setDescription(descriptionText);
+          setDescription(jobContentToHtml(descriptionText));
           setResponsibilities('');
         }
-        setRequirements(job.requirements ?? '');
-        setBenefits(job.benefits ?? '');
+        setRequirements(jobContentToHtml(job.requirements));
+        setBenefits(jobContentToHtml(job.benefits));
       } catch (err: unknown) {
         const response = err as { response?: { data?: { message?: string } } };
         setErrorMessage(response.response?.data?.message || 'Không thể tải thông tin tin tuyển dụng');
@@ -201,7 +207,7 @@ export default function CreateJobPage() {
       setErrorMessage('Vui lòng nhập tên vị trí tuyển dụng');
       return;
     }
-    if (!description.trim()) {
+    if (!jobContentToPlainText(description)) {
       setErrorMessage('Vui lòng nhập mô tả công việc');
       return;
     }
@@ -210,7 +216,7 @@ export default function CreateJobPage() {
       setLoading(true);
       setErrorMessage(null);
 
-      const fullDescription = responsibilities.trim()
+      const fullDescription = jobContentToPlainText(responsibilities)
         ? `${description.trim()}\n\n### Trách nhiệm công việc\n${responsibilities.trim()}`
         : description.trim();
 
@@ -218,8 +224,8 @@ export default function CreateJobPage() {
         title: title.trim(),
         slug: slug.trim() || undefined,
         description: fullDescription,
-        requirements: requirements.trim() || undefined,
-        benefits: benefits.trim() || undefined,
+        requirements: jobContentToPlainText(requirements) ? requirements.trim() : undefined,
+        benefits: jobContentToPlainText(benefits) ? benefits.trim() : undefined,
         location: location || undefined,
         employmentType,
         experienceLevel,
@@ -624,41 +630,49 @@ export default function CreateJobPage() {
               />
               <Divider />
               <CardContent sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-                <TextField
-                  label="Mô tả tổng quan vị trí (Overview)"
-                  multiline
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  fullWidth
-                />
+                <Box>
+                  <Typography variant="body2" sx={{ fontWeight: 500, mb: 0.75 }}>
+                    Mô tả tổng quan vị trí (Overview)
+                  </Typography>
+                  <RichTextEditor
+                    value={description}
+                    onChange={setDescription}
+                    placeholder="Nhập mô tả tổng quan vị trí..."
+                  />
+                </Box>
 
-                <TextField
-                  label="Trách nhiệm công việc (Key Responsibilities)"
-                  multiline
-                  rows={4}
-                  value={responsibilities}
-                  onChange={(e) => setResponsibilities(e.target.value)}
-                  fullWidth
-                />
+                <Box>
+                  <Typography variant="body2" sx={{ fontWeight: 500, mb: 0.75 }}>
+                    Trách nhiệm công việc (Key Responsibilities)
+                  </Typography>
+                  <RichTextEditor
+                    value={responsibilities}
+                    onChange={setResponsibilities}
+                    placeholder="Nhập các trách nhiệm công việc..."
+                  />
+                </Box>
 
-                <TextField
-                  label="Yêu cầu ứng viên (Requirements & Qualifications)"
-                  multiline
-                  rows={4}
-                  value={requirements}
-                  onChange={(e) => setRequirements(e.target.value)}
-                  fullWidth
-                />
+                <Box>
+                  <Typography variant="body2" sx={{ fontWeight: 500, mb: 0.75 }}>
+                    Yêu cầu ứng viên (Requirements & Qualifications)
+                  </Typography>
+                  <RichTextEditor
+                    value={requirements}
+                    onChange={setRequirements}
+                    placeholder="Nhập yêu cầu và năng lực ứng viên..."
+                  />
+                </Box>
 
-                <TextField
-                  label="Quyền lợi & Phúc lợi (Benefits & Perks)"
-                  multiline
-                  rows={3}
-                  value={benefits}
-                  onChange={(e) => setBenefits(e.target.value)}
-                  fullWidth
-                />
+                <Box>
+                  <Typography variant="body2" sx={{ fontWeight: 500, mb: 0.75 }}>
+                    Quyền lợi & Phúc lợi (Benefits & Perks)
+                  </Typography>
+                  <RichTextEditor
+                    value={benefits}
+                    onChange={setBenefits}
+                    placeholder="Nhập quyền lợi và phúc lợi..."
+                  />
+                </Box>
               </CardContent>
             </Card>
           </Box>

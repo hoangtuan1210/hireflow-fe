@@ -12,22 +12,46 @@ export interface EmailTemplateVariable {
 interface RichTextEditorProps {
   value: string;
   onChange: (value: string) => void;
-  variables: EmailTemplateVariable[];
+  variables?: EmailTemplateVariable[];
+  placeholder?: string;
 }
 
 const modules = {
   toolbar: [
     [{ header: [1, 2, 3, false] }],
+    [{ size: ['small', false, 'large', 'huge'] }],
     ['bold', 'italic', 'underline', 'strike'],
     [{ list: 'ordered' }, { list: 'bullet' }],
+    [{ indent: '-1' }, { indent: '+1' }],
+    [{ align: [] }],
+    [{ color: [] }, { background: [] }],
     ['blockquote', 'link'],
     ['clean'],
   ],
 };
 
-const formats = ['header', 'bold', 'italic', 'underline', 'strike', 'list', 'blockquote', 'link'];
+const formats = [
+  'header',
+  'size',
+  'bold',
+  'italic',
+  'underline',
+  'strike',
+  'list',
+  'indent',
+  'align',
+  'color',
+  'background',
+  'blockquote',
+  'link',
+];
 
-export default function RichTextEditor({ value, onChange, variables }: RichTextEditorProps) {
+export default function RichTextEditor({
+  value,
+  onChange,
+  variables = [],
+  placeholder = 'Soạn nội dung...',
+}: RichTextEditorProps) {
   const editorRef = useRef<ReactQuill | null>(null);
 
   const insertVariable = (key: string) => {
@@ -57,33 +81,35 @@ export default function RichTextEditor({ value, onChange, variables }: RichTextE
           onChange={onChange}
           modules={modules}
           formats={formats}
-          placeholder="Soạn nội dung email..."
+          placeholder={placeholder}
         />
       </Box>
-      <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.75 }}>
-        <Typography variant="caption" sx={{ color: '#71717A', mr: 0.25 }}>
-          Chèn biến:
-        </Typography>
-        {variables.map((variable) => (
-          <Button
-            key={variable.key}
-            size="small"
-            variant="outlined"
-            onClick={() => insertVariable(variable.key)}
-            sx={{
-              minWidth: 0,
-              px: 1,
-              py: 0.25,
-              borderColor: '#E4E4E7',
-              color: '#52525B',
-              fontSize: '0.6875rem',
-              textTransform: 'none',
-            }}
-          >
-            {variable.label}
-          </Button>
-        ))}
-      </Box>
+      {variables.length > 0 && (
+        <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.75 }}>
+          <Typography variant="caption" sx={{ color: '#71717A', mr: 0.25 }}>
+            Chèn biến:
+          </Typography>
+          {variables.map((variable) => (
+            <Button
+              key={variable.key}
+              size="small"
+              variant="outlined"
+              onClick={() => insertVariable(variable.key)}
+              sx={{
+                minWidth: 0,
+                px: 1,
+                py: 0.25,
+                borderColor: '#E4E4E7',
+                color: '#52525B',
+                fontSize: '0.6875rem',
+                textTransform: 'none',
+              }}
+            >
+              {variable.label}
+            </Button>
+          ))}
+        </Box>
+      )}
     </Box>
   );
 }

@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import dynamic from 'next/dynamic';
 import NextLink from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -54,6 +55,16 @@ import { useAuthUser } from '@/hooks/useAuthUser';
 import { isCandidateAccount } from '@/services/authService';
 import { candidatePortalService } from '@/services/candidatePortalService';
 import { matchesLocationSearch } from '@/utils/locationSearch';
+import {
+  clearCandidateJobSearch,
+  saveCandidateJobSearch,
+  useCandidateJobSearch,
+} from '@/utils/candidateJobSearch';
+import type { CandidateJobSearch } from '@/utils/candidateJobSearch';
+
+const RichTextViewer = dynamic(() => import('@/components/common/RichTextViewer'), {
+  ssr: false,
+});
 
 const EMPLOYMENT_TYPES = [
   { value: 'FULL_TIME', label: 'Toàn thời gian' },
@@ -87,25 +98,6 @@ const formatDate = (date?: string) => {
   const parsedDate = new Date(date);
   if (Number.isNaN(parsedDate.getTime())) return null;
   return parsedDate.toLocaleDateString('vi-VN');
-};
-
-const formatJobContent = (content?: string) => {
-  if (!content) return '';
-  return content
-    .replace(/<li\b[^>]*>/gi, '• ')
-    .replace(/<\/li\s*>/gi, '\n')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(?:p|div|h[1-6]|ul|ol)\s*>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;|&#160;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
 };
 
 interface FilterPanelProps {
@@ -193,11 +185,33 @@ function FilterPanel({
 function CareerJobsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const queryKeyword = searchParams.get('keyword') ?? '';
+  const queryLocation = searchParams.get('location') ?? '';
+  const hasQueryParams = searchParams.size > 0;
+  const routeSearchKey = searchParams.toString();
+  const storedSearch = useCandidateJobSearch();
   const authUser = useAuthUser();
   const [jobs, setJobs] = useState<JobApiResponse[]>([]);
   const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set());
-  const [keyword, setKeyword] = useState(() => searchParams.get('keyword') ?? '');
-  const [location, setLocation] = useState(() => searchParams.get('location') ?? '');
+  const [searchOverride, setSearchOverride] = useState<{
+    routeKey: string;
+    values: CandidateJobSearch;
+  } | null>(null);
+  const routeSearch = hasQueryParams
+    ? { keyword: queryKeyword, location: queryLocation }
+    : null;
+  const activeSearch = searchOverride?.routeKey === routeSearchKey
+    ? searchOverride.values
+    : routeSearch ?? storedSearch;
+  const keyword = activeSearch.keyword;
+  const location = activeSearch.location;
+  const updateSearch = (nextKeyword: string, nextLocation: string) => {
+    const values = { keyword: nextKeyword, location: nextLocation };
+    setSearchOverride({ routeKey: routeSearchKey, values });
+    saveCandidateJobSearch(nextKeyword, nextLocation);
+  };
+  const setKeyword = (nextKeyword: string) => updateSearch(nextKeyword, location);
+  const setLocation = (nextLocation: string) => updateSearch(keyword, nextLocation);
   const [employmentTypes, setEmploymentTypes] = useState<string[]>(() => searchParams.getAll('employmentType').filter(
     (value) => EMPLOYMENT_TYPES.some((item) => item.value === value)
   ));
@@ -210,6 +224,10 @@ function CareerJobsContent() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (hasQueryParams) saveCandidateJobSearch(queryKeyword, queryLocation);
+  }, [hasQueryParams, queryKeyword, queryLocation]);
 
   useEffect(() => {
     let active = true;
@@ -294,6 +312,7 @@ function CareerJobsContent() {
     nextLocation = location,
     nextEmploymentTypes = employmentTypes,
   ) => {
+    saveCandidateJobSearch(nextKeyword.trim(), nextLocation.trim());
     const params = new URLSearchParams();
     if (nextKeyword.trim()) params.set('keyword', nextKeyword.trim());
     if (nextLocation.trim()) params.set('location', nextLocation.trim());
@@ -313,8 +332,8 @@ function CareerJobsContent() {
   };
 
   const clearFilters = () => {
-    setKeyword('');
-    setLocation('');
+    updateSearch('', '');
+    clearCandidateJobSearch();
     setEmploymentTypes([]);
     setExperience('');
     setMinimumSalary(0);
@@ -395,8 +414,10 @@ function CareerJobsContent() {
           <Box component="form" onSubmit={handleSearch} sx={{ p: 1, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1, bgcolor: '#FFFFFF', border: '1px solid #DBEAFE', boxShadow: '0 8px 26px rgba(37,99,235,0.07)' }}>
             <TextField
               value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder="Chức danh, kỹ năng hoặc công ty"
+              onChange={(event) => {
+                setKeyword(event.target.value);
+              }}
+              placeholder="Tên công việc hoặc từ khóa"
               size="small"
               fullWidth
               sx={{ flex: 1.4, '& fieldset': { borderColor: 'transparent' } }}
@@ -405,7 +426,9 @@ function CareerJobsContent() {
             <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', sm: 'block' }, my: 0.75, borderColor: '#E2E8F0' }} />
             <TextField
               value={location}
-              onChange={(event) => setLocation(event.target.value)}
+              onChange={(event) => {
+                setLocation(event.target.value);
+              }}
               placeholder="Địa điểm"
               size="small"
               fullWidth
@@ -431,29 +454,6 @@ function CareerJobsContent() {
             </Typography>
           </Box>
           <Chip icon={<BriefcaseBusiness size={15} />} label={`${jobs.length} việc làm`} sx={{ display: { xs: 'none', sm: 'flex' }, bgcolor: '#FFFFFF', color: '#1E40AF', border: '1px solid #DBEAFE', fontWeight: 700 }} />
-        </Box>
-
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2.5, overflowX: 'auto', pb: 0.5 }}>
-          <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 650, whiteSpace: 'nowrap' }}>Lọc nhanh:</Typography>
-          {EMPLOYMENT_TYPES.map((type) => {
-            const active = employmentTypes.includes(type.value);
-            return (
-              <Chip
-                key={type.value}
-                clickable
-                label={type.label}
-                onClick={() => toggleEmploymentType(type.value)}
-                sx={{ flexShrink: 0, bgcolor: active ? '#2563EB' : '#FFFFFF', color: active ? '#FFFFFF' : '#64748B', border: '1px solid', borderColor: active ? '#2563EB' : '#DBEAFE', fontWeight: active ? 700 : 500, '&:hover': { bgcolor: active ? '#1D4ED8' : '#EFF6FF' } }}
-              />
-            );
-          })}
-          <Button
-            startIcon={<SlidersHorizontal size={16} />}
-            onClick={() => setFiltersOpen(true)}
-            sx={{ display: 'inline-flex', flexShrink: 0, ml: 'auto', border: '1px solid #BFDBFE', color: '#1D4ED8', textTransform: 'none' }}
-          >
-            Lọc nâng cao
-          </Button>
         </Box>
 
         {hasFilters && (
@@ -514,15 +514,43 @@ function CareerJobsContent() {
           </Stack>
         )}
 
+        <Box sx={{ display: { xs: 'flex', lg: 'none' }, justifyContent: 'flex-end', mb: 1.5 }}>
+          <Button
+            startIcon={<SlidersHorizontal size={16} />}
+            onClick={() => setFiltersOpen(true)}
+            sx={{ border: '1px solid #BFDBFE', color: '#1D4ED8', textTransform: 'none' }}
+          >
+            Bộ lọc nâng cao
+          </Button>
+        </Box>
+
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'minmax(310px, 0.9fr) minmax(0, 1.35fr)' },
+            gridTemplateColumns: {
+              xs: '1fr',
+              md: 'minmax(310px, 0.9fr) minmax(0, 1.35fr)',
+              lg: 'minmax(220px, 0.62fr) minmax(280px, 0.9fr) minmax(0, 1.35fr)',
+            },
             alignItems: 'start',
             border: '1px solid #CBD5E1',
             bgcolor: '#FFFFFF',
           }}
         >
+          <Box
+            sx={{
+              display: { xs: 'none', lg: 'block' },
+              position: 'sticky',
+              top: 96,
+              maxHeight: 'calc(100vh - 112px)',
+              overflowY: 'auto',
+              p: 2,
+              borderRight: '1px solid #E2E8F0',
+            }}
+          >
+            <FilterPanel {...filterPanelProps} />
+          </Box>
+
           <Box sx={{ minWidth: 0, maxHeight: { xs: 'none', md: 'calc(100vh - 180px)' }, overflowY: { xs: 'visible', md: 'auto' } }}>
             <Box
               sx={{
@@ -702,25 +730,25 @@ function CareerJobsContent() {
 
                   <Divider sx={{ my: 2.5, borderColor: '#E2E8F0' }} />
                   <Typography sx={{ fontWeight: 750, color: '#172554' }}>Mô tả công việc</Typography>
-                  <Typography sx={{ mt: 1, color: '#475569', lineHeight: 1.8, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
-                    {formatJobContent(selectedJob.description) || 'Thông tin mô tả chưa được cập nhật.'}
-                  </Typography>
+                  {selectedJob.description ? (
+                    <RichTextViewer sx={{ mt: 1, color: '#475569' }} content={selectedJob.description} />
+                  ) : (
+                    <Typography sx={{ mt: 1, color: '#475569', lineHeight: 1.8 }}>
+                      Thông tin mô tả chưa được cập nhật.
+                    </Typography>
+                  )}
 
                   {selectedJob.requirements && (
                     <Box sx={{ mt: 2.5 }}>
                       <Typography sx={{ fontWeight: 750, color: '#172554' }}>Yêu cầu</Typography>
-                      <Typography sx={{ mt: 1, color: '#475569', lineHeight: 1.8, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
-                        {formatJobContent(selectedJob.requirements)}
-                      </Typography>
+                      <RichTextViewer sx={{ mt: 1, color: '#475569' }} content={selectedJob.requirements} />
                     </Box>
                   )}
 
                   {selectedJob.benefits && (
                     <Box sx={{ mt: 2.5 }}>
                       <Typography sx={{ fontWeight: 750, color: '#172554' }}>Quyền lợi</Typography>
-                      <Typography sx={{ mt: 1, color: '#475569', lineHeight: 1.8, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
-                        {formatJobContent(selectedJob.benefits)}
-                      </Typography>
+                      <RichTextViewer sx={{ mt: 1, color: '#475569' }} content={selectedJob.benefits} />
                     </Box>
                   )}
 

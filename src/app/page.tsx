@@ -23,7 +23,6 @@ import {
   Grid,
   IconButton,
   InputAdornment,
-  MenuItem,
   Skeleton,
   Snackbar,
   TextField,
@@ -51,6 +50,8 @@ import CandidateSiteLayout from '@/components/candidate/CandidateSiteLayout';
 import LocationPicker from '@/components/candidate/LocationPicker';
 import { applicationService, SubmittedApplicationResponse } from '@/services/applicationService';
 import { JobApiResponse, jobService } from '@/services/jobService';
+import { saveCandidateJobSearch, useCandidateJobSearch } from '@/utils/candidateJobSearch';
+import { jobContentToPlainText } from '@/utils/jobContent';
 import { matchesLocationSearch } from '@/utils/locationSearch';
 import { useAuthUser } from '@/hooks/useAuthUser';
 import { isCandidateAccount } from '@/services/authService';
@@ -167,8 +168,9 @@ export default function HomePage() {
   const router = useRouter();
   const authUser = useAuthUser();
   const [jobs, setJobs] = useState<JobApiResponse[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [locationTerm, setLocationTerm] = useState('');
+  const { keyword: searchTerm, location: locationTerm } = useCandidateJobSearch();
+  const setSearchTerm = (keyword: string) => saveCandidateJobSearch(keyword, locationTerm);
+  const setLocationTerm = (location: string) => saveCandidateJobSearch(searchTerm, location);
   const [employmentFilter, setEmploymentFilter] = useState('');
   const [loadingJobs, setLoadingJobs] = useState(true);
   const [jobsError, setJobsError] = useState<string | null>(null);
@@ -505,7 +507,8 @@ export default function HomePage() {
                 const params = new URLSearchParams();
                 if (searchTerm.trim()) params.set('keyword', searchTerm.trim());
                 if (locationTerm.trim()) params.set('location', locationTerm.trim());
-                if (employmentFilter) params.set('employmentType', employmentFilter);
+                saveCandidateJobSearch(searchTerm.trim(), locationTerm.trim());
+                setEmploymentFilter('');
                 router.push(`/careers/jobs${params.size ? `?${params.toString()}` : ''}`);
               }}
               sx={{
@@ -533,8 +536,8 @@ export default function HomePage() {
               <TextField
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Tên công việc, từ khóa hoặc công ty..."
-                aria-label="Tìm theo công việc, kỹ năng hoặc công ty"
+                placeholder="Tên công việc hoặc từ khóa..."
+                aria-label="Tìm theo tên công việc"
                 size="small"
                 fullWidth
                 sx={{ flex: 1.4 }}
@@ -553,29 +556,6 @@ export default function HomePage() {
                 value={locationTerm}
                 onChange={setLocationTerm}
               />
-              <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', md: 'block' }, my: 0.6, borderColor: '#E2E8F0' }} />
-              <TextField
-                select
-                value={employmentFilter}
-                onChange={(event) => setEmploymentFilter(event.target.value)}
-                aria-label="Hình thức làm việc"
-                size="small"
-                fullWidth
-                sx={{ flex: 0.8 }}
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <BriefcaseBusiness size={17} color="#2563EB" />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              >
-                {EMPLOYMENT_FILTERS.map((filter) => (
-                  <MenuItem key={filter.value || 'all'} value={filter.value}>{filter.label}</MenuItem>
-                ))}
-              </TextField>
               <Button
                 type="submit"
                 variant="contained"
@@ -968,7 +948,7 @@ export default function HomePage() {
                         minHeight: 72,
                       }}
                     >
-                      {job.description}
+                      {jobContentToPlainText(job.description)}
                     </Typography>
 
                     <Box sx={{ mt: 1.5, display: 'flex', alignItems: 'center', gap: 0.75, color: '#64748B' }}>

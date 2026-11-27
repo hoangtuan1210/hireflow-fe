@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Box,
   Card,
@@ -28,6 +29,9 @@ import {
 import PageHeader from '@/components/common/PageHeader';
 import StatusChip from '@/components/common/StatusChip';
 import { jobService, JobApiResponse } from '@/services/jobService';
+const RichTextViewer = dynamic(() => import('@/components/common/RichTextViewer'), {
+  ssr: false,
+});
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -91,23 +95,6 @@ const InfoRow = ({
 );
 
 // ─── RichText renderer ───────────────────────────────────────────────────────
-
-const RichText = ({ content }: { content?: string }) => {
-  if (!content) return <Typography variant="body2" sx={{ color: '#71717A' }}>—</Typography>;
-  return (
-    <>
-      {content.split('\n').map((line, i) =>
-        line.trim() ? (
-          <Typography key={i} variant="body2" sx={{ color: '#3F3F46', lineHeight: 1.75, mb: 0.5 }}>
-            {line}
-          </Typography>
-        ) : (
-          <Box key={i} sx={{ height: 8 }} />
-        )
-      )}
-    </>
-  );
-};
 
 // ─── Skeleton ────────────────────────────────────────────────────────────────
 
@@ -279,7 +266,7 @@ export default function JobDetailPage() {
             <Typography variant="body1" sx={{ fontWeight: 600, color: '#09090B', mb: 2 }}>
               Mô tả công việc
             </Typography>
-            <RichText content={job.description} />
+            <RichTextViewer content={job.description} />
           </Card>
 
           {/* Yêu cầu ứng viên */}
@@ -288,7 +275,7 @@ export default function JobDetailPage() {
               <Typography variant="body1" sx={{ fontWeight: 600, color: '#09090B', mb: 2 }}>
                 Yêu cầu ứng viên
               </Typography>
-              <RichText content={job.requirements} />
+              <RichTextViewer content={job.requirements} />
             </Card>
           )}
 
@@ -298,7 +285,7 @@ export default function JobDetailPage() {
               <Typography variant="body1" sx={{ fontWeight: 600, color: '#09090B', mb: 2 }}>
                 Quyền lợi
               </Typography>
-              <RichText content={job.benefits} />
+              <RichTextViewer content={job.benefits} />
             </Card>
           )}
 
