@@ -39,12 +39,12 @@ export default function CandidateRegisterPage() {
 
     setLoading(true);
     try {
-      const account = await authService.registerCandidate({
+      await authService.registerCandidate({
         fullName: fullName.trim(),
         email: email.trim(),
         password,
       });
-      router.replace(`/candidate/verify?email=${encodeURIComponent(account.email)}`);
+      router.replace('/candidate/login');
     } catch (requestError: unknown) {
       setError(getAuthErrorMessage(requestError, 'Không thể tạo tài khoản. Vui lòng thử lại.'));
     } finally {
@@ -59,7 +59,7 @@ export default function CandidateRegisterPage() {
           Tạo tài khoản ứng viên
         </Typography>
         <Typography sx={{ mt: 0.75, mb: 3, color: '#64748B' }}>
-          Xác minh email để xem các hồ sơ đã ứng tuyển và lưu việc làm.
+          Tạo tài khoản để theo dõi hồ sơ, lưu việc làm và sử dụng các công cụ dành cho ứng viên.
         </Typography>
 
         {error && <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>{error}</Alert>}

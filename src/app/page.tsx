@@ -2,6 +2,7 @@
 
 import React, { FormEvent, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
+import dynamic from 'next/dynamic';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -47,6 +48,7 @@ import {
   X,
 } from 'lucide-react';
 import CandidateSiteLayout from '@/components/candidate/CandidateSiteLayout';
+import CandidateCvTemplateGallery from '@/components/candidate/CandidateCvTemplateGallery';
 import LocationPicker from '@/components/candidate/LocationPicker';
 import { applicationService, SubmittedApplicationResponse } from '@/services/applicationService';
 import { JobApiResponse, jobService } from '@/services/jobService';
@@ -72,6 +74,9 @@ const EMPLOYMENT_FILTERS = [
 
 const MAX_RESUME_SIZE = 10 * 1024 * 1024;
 const RESUME_FILE_TYPES = '.pdf,.doc,.docx';
+const RichTextViewer = dynamic(() => import('@/components/common/RichTextViewer'), {
+  ssr: false,
+});
 
 interface CareerArticle {
   category: string;
@@ -1024,6 +1029,48 @@ export default function HomePage() {
       <Box
         component="section"
         data-scroll-reveal
+        aria-labelledby="cv-templates-title"
+        sx={{ py: { xs: 5, md: 7 }, bgcolor: '#FFFFFF', borderTop: '1px solid #E2E8F0' }}
+      >
+        <Container maxWidth="lg">
+          <Box
+            sx={{
+              mb: 3,
+              display: 'flex',
+              alignItems: { sm: 'flex-end' },
+              justifyContent: 'space-between',
+              gap: 2,
+              flexWrap: 'wrap',
+            }}
+          >
+            <Box sx={{ maxWidth: 650 }}>
+              <Typography
+                id="cv-templates-title"
+                component="h2"
+                sx={{ color: '#172554', fontSize: { xs: '1.6rem', sm: '2rem' }, fontWeight: 750, letterSpacing: '-0.04em' }}
+              >
+                Mẫu CV chuẩn cho mọi ngành nghề
+              </Typography>
+              <Typography sx={{ mt: 0.75, color: '#64748B', lineHeight: 1.65 }}>
+                Chọn bố cục chuyên nghiệp, dễ đọc và phù hợp với từng vị trí ứng tuyển. Chỉnh sửa online và tải PDF miễn phí.
+              </Typography>
+            </Box>
+            <Button
+              component={NextLink}
+              href="/candidate/cv-builder"
+              endIcon={<ArrowRight size={16} />}
+              sx={{ flexShrink: 0, color: '#1D4ED8', fontWeight: 700, textTransform: 'none' }}
+            >
+              Xem tất cả mẫu
+            </Button>
+          </Box>
+          <CandidateCvTemplateGallery layout="carousel" />
+        </Container>
+      </Box>
+
+      <Box
+        component="section"
+        data-scroll-reveal
         aria-labelledby="candidate-journey-title"
         sx={{ py: { xs: 6, md: 8 }, bgcolor: '#FFFFFF', borderTop: '1px solid #E2E8F0' }}
       >
@@ -1319,22 +1366,21 @@ export default function HomePage() {
         slotProps={{
           paper: {
             sx: {
-              borderRadius: 0,
-              m: { xs: 1, sm: 2 },
-              '& .MuiButton-root, & .MuiButtonBase-root, & .MuiChip-root, & .MuiCard-root, & .MuiOutlinedInput-root, & .MuiAvatar-root, & .MuiAlert-root': {
-                borderRadius: 0,
-              },
+              borderRadius: { xs: 3, sm: 4 },
+              m: { xs: 1, sm: 3 },
+              overflow: 'hidden',
+              boxShadow: '0 24px 80px rgba(15, 23, 42, 0.22)',
             },
           },
         }}
       >
-        <DialogTitle sx={{ px: { xs: 2.5, sm: 3 }, pt: 2.5, pb: 1.5 }}>
+        <DialogTitle sx={{ px: { xs: 2.5, sm: 3.5 }, pt: 3, pb: 2, borderBottom: '1px solid #E2E8F0' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}>
             <Box>
               <Typography variant="overline" sx={{ color: '#1D4ED8', fontWeight: 700, letterSpacing: '0.1em' }}>
                 ỨNG TUYỂN
               </Typography>
-              <Typography               sx={{ mt: 0.5, fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 700, lineHeight: 1.3, letterSpacing: '-0.04em', color: '#172554' }}>
+              <Typography sx={{ mt: 0.5, fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 700, lineHeight: 1.3, letterSpacing: '-0.04em', color: '#172554' }}>
                 {selectedJob?.title}
               </Typography>
               <Typography variant="body2" sx={{ mt: 0.5, color: '#64748B' }}>
@@ -1348,7 +1394,7 @@ export default function HomePage() {
           </Box>
         </DialogTitle>
 
-        <DialogContent dividers sx={{ px: { xs: 2.5, sm: 3 }, py: 2.5, bgcolor: '#F8FAFC' }}>
+        <DialogContent dividers sx={{ px: { xs: 2, sm: 3.5 }, py: { xs: 2, sm: 3 }, bgcolor: '#F5F8FF' }}>
           {submittedApplication ? (
             <Box sx={{ py: { xs: 4, sm: 7 }, textAlign: 'center' }}>
               <Avatar sx={{ width: 58, height: 58, mx: 'auto', bgcolor: '#DCFCE7', color: '#15803D' }}>
@@ -1367,21 +1413,27 @@ export default function HomePage() {
           ) : (
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 5 }}>
-                <Card elevation={0} sx={{ p: 2.25, border: '1px solid #DBEAFE', borderRadius: 2.5, bgcolor: '#FFFFFF' }}>
+                <Card elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid #DBEAFE', borderRadius: 3, bgcolor: '#FFFFFF', boxShadow: '0 8px 24px rgba(37, 99, 235, 0.06)' }}>
+                  <Typography variant="overline" sx={{ color: '#2563EB', fontWeight: 750, letterSpacing: '0.08em' }}>
+                    THÔNG TIN CÔNG VIỆC
+                  </Typography>
+                  <Divider sx={{ my: 1.25, borderColor: '#E2E8F0' }} />
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1E3A8A' }}>
-                    Về vị trí này
+                    Mô tả công việc
                   </Typography>
-                  <Typography variant="body2" sx={{ mt: 1.25, color: '#64748B', lineHeight: 1.8, whiteSpace: 'pre-line' }}>
-                    {selectedJob?.description}
-                  </Typography>
+                  {selectedJob?.description ? (
+                    <RichTextViewer sx={{ mt: 1, color: '#475569' }} content={selectedJob.description} />
+                  ) : (
+                    <Typography variant="body2" sx={{ mt: 1, color: '#64748B', lineHeight: 1.8 }}>
+                      Thông tin mô tả chưa được cập nhật.
+                    </Typography>
+                  )}
                   {selectedJob?.requirements && (
                     <>
-                      <Typography variant="subtitle2" sx={{ mt: 2.25, fontWeight: 700, color: '#1E3A8A' }}>
+                      <Typography variant="subtitle2" sx={{ mt: 2.5, fontWeight: 700, color: '#1E3A8A' }}>
                         Yêu cầu
                       </Typography>
-                      <Typography variant="body2" sx={{ mt: 0.75, color: '#64748B', lineHeight: 1.8, whiteSpace: 'pre-line' }}>
-                        {selectedJob.requirements}
-                      </Typography>
+                      <RichTextViewer sx={{ mt: 0.75, color: '#475569' }} content={selectedJob.requirements} />
                     </>
                   )}
                   {selectedJob?.benefits && (
@@ -1389,16 +1441,19 @@ export default function HomePage() {
                       <Typography variant="subtitle2" sx={{ mt: 2.25, fontWeight: 700, color: '#1E3A8A' }}>
                         Quyền lợi
                       </Typography>
-                      <Typography variant="body2" sx={{ mt: 0.75, color: '#64748B', lineHeight: 1.8, whiteSpace: 'pre-line' }}>
-                        {selectedJob.benefits}
-                      </Typography>
+                      <RichTextViewer sx={{ mt: 0.75, color: '#475569' }} content={selectedJob.benefits} />
                     </>
                   )}
                 </Card>
               </Grid>
 
               <Grid size={{ xs: 12, md: 7 }}>
-                <Box component="form" id="application-form" onSubmit={handleSubmitApplication}>
+                <Box
+                  component="form"
+                  id="application-form"
+                  onSubmit={handleSubmitApplication}
+                  sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid #E2E8F0', borderRadius: 3, bgcolor: '#FFFFFF', boxShadow: '0 8px 24px rgba(15, 23, 42, 0.04)' }}
+                >
                   <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1E3A8A' }}>
                     Thông tin ứng viên
                   </Typography>
@@ -1501,7 +1556,7 @@ export default function HomePage() {
           )}
         </DialogContent>
 
-        <DialogActions sx={{ px: { xs: 2.5, sm: 3 }, py: 2 }}>
+        <DialogActions sx={{ px: { xs: 2.5, sm: 3.5 }, py: 2, borderTop: '1px solid #E2E8F0', bgcolor: '#FFFFFF' }}>
           {submittedApplication ? (
             <Button onClick={closeApplication} variant="contained" sx={{ bgcolor: '#2563EB', borderRadius: 2, '&:hover': { bgcolor: '#1D4ED8' } }}>
               Hoàn tất

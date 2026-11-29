@@ -21,10 +21,6 @@ export interface AuthSession {
   user: AuthUser;
 }
 
-export interface CandidateRegistration {
-  email: string;
-}
-
 interface ApiEnvelope<T> {
   data: T;
   message?: string;
@@ -58,19 +54,10 @@ export const authService = {
     fullName: string;
     email: string;
     password: string;
-  }): Promise<CandidateRegistration> => {
-    const response = await api.post<ApiEnvelope<CandidateRegistration>>('/auth/candidate/register', input);
-    return response.data.data;
+  }): Promise<void> => {
+    await api.post('/auth/candidate/register', input);
   },
 
-  verifyCandidateEmail: async (token: string): Promise<string> => {
-    const response = await api.get<ApiEnvelope<string>>('/auth/candidate/verify-email', { params: { token } });
-    return response.data.data;
-  },
-
-  resendCandidateVerification: async (email: string): Promise<void> => {
-    await api.post('/auth/candidate/resend-verification', { email });
-  },
 };
 
 export function saveAuthSession(session: AuthSession): void {

@@ -1,0 +1,282 @@
+.gallery {
+  display: grid;
+  gap: 16px;
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+
+.carousel {
+  grid-auto-columns: minmax(250px, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #93c5fd transparent;
+}
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgb(15 23 42 / 5%);
+  scroll-snap-align: start;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: #bfdbfe;
+  box-shadow: 0 12px 24px rgb(37 99 235 / 10%);
+}
+
+.selected {
+  border: 2px solid #2563eb;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 10%);
+}
+
+.preview {
+  position: relative;
+  display: flex;
+  height: 218px;
+  justify-content: center;
+  overflow: hidden;
+  padding: 17px 18px 0;
+  background: #eef2f7;
+}
+
+.document {
+  position: relative;
+  display: flex;
+  width: min(100%, 225px);
+  min-height: 285px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 12px rgb(15 23 42 / 13%);
+}
+
+.document[data-template='CLASSIC'] {
+  display: block;
+  width: min(100%, 225px);
+  padding: 20px 16px;
+}
+
+.document[data-template='MINIMAL'] {
+  display: block;
+  width: min(100%, 225px);
+  padding: 20px 16px;
+}
+
+.sidebar {
+  display: flex;
+  width: 28%;
+  flex: 0 0 28%;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 9px;
+  background: #172554;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  align-self: center;
+  border: 2px solid rgb(255 255 255 / 55%);
+  border-radius: 50%;
+  background: #bfdbfe;
+}
+
+.sidebarLine,
+.sidebarLineShort,
+.sidebarHeading,
+.documentName,
+.documentNameSmall,
+.documentContact,
+.documentRule,
+.sectionHeading,
+.documentLine,
+.documentLineShort,
+.entryHeading,
+.entryDate {
+  display: block;
+  height: 4px;
+  border-radius: 3px;
+  background: #dbe3ef;
+}
+
+.sidebarLine {
+  width: 100%;
+  background: rgb(219 234 254 / 78%);
+}
+
+.sidebarLineShort {
+  width: 68%;
+  background: rgb(219 234 254 / 55%);
+}
+
+.sidebarHeading {
+  width: 62%;
+  margin-top: 8px;
+  background: #93c5fd;
+}
+
+.documentBody {
+  min-width: 0;
+  flex: 1;
+  padding: 20px 15px;
+}
+
+.documentHeader {
+  margin-bottom: 15px;
+}
+
+.documentName {
+  width: 60%;
+  height: 7px;
+  margin: 0 auto 6px;
+  background: #1e293b;
+}
+
+.documentNameSmall {
+  width: 33%;
+  height: 4px;
+  margin: 0 auto 5px;
+  background: #64748b;
+}
+
+.documentContact {
+  width: 80%;
+  height: 3px;
+  margin: 0 auto;
+  background: #94a3b8;
+}
+
+.documentRule {
+  height: 1px;
+  margin-top: 8px;
+  background: #94a3b8;
+}
+
+.documentSection {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 13px;
+}
+
+.sectionHeading {
+  width: 36%;
+  height: 5px;
+  margin-bottom: 2px;
+  background: #2563eb;
+}
+
+.document[data-template='CLASSIC'] .sectionHeading {
+  width: 100%;
+  height: 1px;
+  background: #64748b;
+}
+
+.document[data-template='MINIMAL'] .sectionHeading {
+  width: 42%;
+  background: #0f766e;
+}
+
+.documentLine {
+  width: 100%;
+  height: 3px;
+  background: #d7dee8;
+}
+
+.documentLineShort {
+  width: 73%;
+  height: 3px;
+  background: #e2e8f0;
+}
+
+.documentEntry {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.entryHeading {
+  width: 58%;
+  height: 4px;
+  background: #475569;
+}
+
+.entryDate {
+  width: 24%;
+  height: 3px;
+  background: #cbd5e1;
+}
+
+.selectedBadge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #2563eb;
+}
+
+.cardContent {
+  padding: 16px;
+}
+
+.title {
+  color: #172554;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.description {
+  min-height: 42px;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tags :global(.MuiChip-root) {
+  height: 25px;
+  border-radius: 14px;
+  color: #1e40af;
+  background: #eff6ff;
+  font-size: 0.72rem;
+}
+
+.action {
+  margin-top: 12px;
+  color: #1d4ed8;
+  font-weight: 700;
+  text-transform: none;
+}
+
+@media (max-width: 600px) {
+  .carousel {
+    grid-auto-columns: minmax(78vw, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

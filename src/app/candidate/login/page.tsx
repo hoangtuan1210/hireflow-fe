@@ -28,7 +28,6 @@ export default function CandidateLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
@@ -92,11 +91,6 @@ export default function CandidateLoginPage() {
           Chưa có tài khoản?{' '}
           <MuiLink component={NextLink} href="/candidate/register" underline="hover" sx={{ color: '#1D4ED8', fontWeight: 700 }}>
             Đăng ký ứng viên
-          </MuiLink>
-        </Typography>
-        <Typography variant="body2" sx={{ mt: 1.5, textAlign: 'center' }}>
-          <MuiLink component={NextLink} href="/candidate/verify" underline="hover" sx={{ color: '#64748B' }}>
-            Chưa nhận được email xác minh?
           </MuiLink>
         </Typography>
       </Paper>

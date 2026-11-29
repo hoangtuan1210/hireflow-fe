@@ -4,7 +4,7 @@ import { useState } from 'react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Avatar, Box, Button, Divider, IconButton, Menu, MenuItem, Stack, Typography } from '@mui/material';
-import { ArrowUpRight, Bell, Bookmark, ChevronDown, FileText, LogOut, Menu as MenuIcon } from 'lucide-react';
+import { ArrowUpRight, Bell, Bookmark, ChevronDown, FilePlus2, FileText, LogOut, Menu as MenuIcon, Sparkles } from 'lucide-react';
 import { useAuthUser } from '@/hooks/useAuthUser';
 import { clearAuthSession, isCandidateAccount } from '@/services/authService';
 
@@ -29,6 +29,16 @@ export default function CandidateNavigation() {
         <Button component={NextLink} href="/careers/jobs" sx={{ color: '#475569', fontWeight: 600 }}>
           Tìm việc
         </Button>
+        {isCandidate && (
+          <Button component={NextLink} href="/candidate/cv-builder" sx={{ color: '#475569', fontWeight: 600 }}>
+            Tạo CV
+          </Button>
+        )}
+        {isCandidate && (
+          <Button component={NextLink} href="/candidate/cv-review" sx={{ color: '#475569', fontWeight: 600 }}>
+            Đánh giá CV
+          </Button>
+        )}
         {!isCandidate && (
           <Button component={NextLink} href={accountHref} sx={{ color: '#475569', fontWeight: 600 }}>
             {accountLabel}
@@ -109,6 +119,18 @@ export default function CandidateNavigation() {
             Thông báo
           </Box>
         </MenuItem>
+        <MenuItem component={NextLink} href="/candidate/cv-builder" onClick={() => setAccountMenuAnchor(null)}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+            <FilePlus2 size={17} />
+            Tạo CV bằng mẫu
+          </Box>
+        </MenuItem>
+        <MenuItem component={NextLink} href="/candidate/cv-review" onClick={() => setAccountMenuAnchor(null)}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+            <Sparkles size={17} />
+            Đánh giá CV bằng AI
+          </Box>
+        </MenuItem>
         <Divider />
         <MenuItem onClick={handleLogout}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
@@ -131,6 +153,16 @@ export default function CandidateNavigation() {
         <MenuItem component={NextLink} href={accountHref} onClick={() => setMenuAnchor(null)}>
           {accountLabel}
         </MenuItem>
+        {isCandidate && (
+          <MenuItem component={NextLink} href="/candidate/cv-builder" onClick={() => setMenuAnchor(null)}>
+            Tạo CV
+          </MenuItem>
+        )}
+        {isCandidate && (
+          <MenuItem component={NextLink} href="/candidate/cv-review" onClick={() => setMenuAnchor(null)}>
+            Đánh giá CV bằng AI
+          </MenuItem>
+        )}
         <MenuItem component={NextLink} href="/login" onClick={() => setMenuAnchor(null)}>
           Nhà tuyển dụng
         </MenuItem>

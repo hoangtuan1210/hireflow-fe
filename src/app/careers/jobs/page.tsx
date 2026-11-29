@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import dynamic from 'next/dynamic';
 import NextLink from 'next/link';
@@ -224,6 +224,9 @@ function CareerJobsContent() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const previousSelectedJobId = useRef<string | null>(null);
+  const detailPanelRef = useRef<HTMLDivElement>(null);
+  const detailCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (hasQueryParams) saveCandidateJobSearch(queryKeyword, queryLocation);
@@ -305,6 +308,20 @@ function CareerJobsContent() {
     ? activeJobId
     : filteredJobs[0]?.id ?? null;
   const selectedJob = filteredJobs.find((job) => job.id === selectedJobId) ?? null;
+
+  useEffect(() => {
+    const previousJobId = previousSelectedJobId.current;
+    previousSelectedJobId.current = selectedJobId;
+    if (!previousJobId || !selectedJobId || previousJobId === selectedJobId) return;
+
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+    detailCardRef.current?.scrollTo({ top: 0, behavior });
+    if (window.matchMedia('(max-width: 899px)').matches) {
+      detailPanelRef.current?.scrollIntoView({ behavior, block: 'start' });
+    }
+  }, [selectedJobId]);
 
   const hasFilters = Boolean(keyword || location || employmentTypes.length || experience || minimumSalary);
   const updateSearchParams = (
@@ -616,10 +633,17 @@ function CareerJobsContent() {
                     component="article"
                     key={job.id}
                     sx={{
-                      borderBottom: '1px solid #E2E8F0',
-                      borderLeft: isSelected ? '3px solid #2563EB' : '3px solid transparent',
-                      bgcolor: isSelected ? '#EFF6FF' : '#FFFFFF',
-                      '&:hover': { bgcolor: isSelected ? '#EFF6FF' : '#F8FAFC' },
+                      mx: 1.5,
+                      mb: 1,
+                      border: isSelected ? '1px solid #93C5FD' : '1px solid #E2E8F0',
+                      borderRadius: 2.5,
+                      bgcolor: isSelected ? '#F0F7FF' : '#FFFFFF',
+                      boxShadow: isSelected ? '0 4px 14px rgba(37, 99, 235, 0.08)' : 'none',
+                      transition: 'background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease',
+                      '&:hover': {
+                        bgcolor: isSelected ? '#F0F7FF' : '#F8FAFC',
+                        borderColor: isSelected ? '#93C5FD' : '#CBD5E1',
+                      },
                     }}
                   >
                     <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5, p: 1 }}>
@@ -671,7 +695,16 @@ function CareerJobsContent() {
             )}
           </Box>
 
-          <Box sx={{ minWidth: 0, borderLeft: { xs: 'none', md: '1px solid #CBD5E1' }, borderTop: { xs: '1px solid #CBD5E1', md: 'none' }, bgcolor: '#FFFFFF' }}>
+          <Box
+            ref={detailPanelRef}
+            sx={{
+              minWidth: 0,
+              borderLeft: { xs: 'none', md: '1px solid #CBD5E1' },
+              borderTop: { xs: '1px solid #CBD5E1', md: 'none' },
+              bgcolor: '#FFFFFF',
+              scrollMarginTop: 16,
+            }}
+          >
             {loading && !selectedJob ? (
               <Box sx={{ p: { xs: 2.5, sm: 3.5 } }}>
                 <Skeleton width="65%" height={36} />
@@ -680,7 +713,16 @@ function CareerJobsContent() {
                 <Skeleton height={120} sx={{ mt: 2 }} />
               </Box>
             ) : selectedJob ? (
-              <Card elevation={0} sx={{ position: { md: 'sticky' }, top: { md: 68 }, maxHeight: { md: 'calc(100vh - 180px)' }, overflowY: { md: 'auto' } }}>
+              <Card
+                ref={detailCardRef}
+                elevation={0}
+                sx={{
+                  position: { md: 'sticky' },
+                  top: { md: 68 },
+                  maxHeight: { md: 'calc(100vh - 180px)' },
+                  overflowY: { md: 'auto' },
+                }}
+              >
                 <CardContent sx={{ p: { xs: 2.5, sm: 3.5 }, '&:last-child': { pb: { xs: 2.5, sm: 3.5 } } }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}>
                     <Box sx={{ minWidth: 0 }}>
